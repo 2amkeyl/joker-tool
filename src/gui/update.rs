@@ -232,6 +232,7 @@ impl JokerApp {
         self.render_status_bar(ctx);
 
         let mut copy_log = false;
+        let mut save_log = false;
         let max_log_h = (screen.height() * 0.40).max(100.0);
         let log_frame = egui::Frame::default().inner_margin(mgs(16.0, 10.0)).fill(bg1()).stroke(st(1.0, edge()));
         let log_panel = egui::TopBottomPanel::bottom("log_panel").frame(log_frame);
@@ -264,6 +265,9 @@ impl JokerApp {
                     if self.log_open {
                         if ui.small_button(RichText::new(t("log.copy")).size(12.0)).clicked() {
                             copy_log = true;
+                        }
+                        if ui.small_button(RichText::new(t("log.save")).size(12.0)).on_hover_text(t("log.save_hint")).clicked() {
+                            save_log = true;
                         }
                         if ui.small_button(RichText::new(t("log.clear")).size(12.0)).clicked() {
                             self.log_entries.clear();
@@ -304,9 +308,11 @@ impl JokerApp {
             }
         });
         if copy_log {
-            let text = self.log_entries.iter().map(|e| format!("[{}] {}", e.time, e.text)).collect::<Vec<_>>().join("\n");
-            ctx.copy_text(text);
+            ctx.copy_text(self.log_lines(usize::MAX));
             self.toast(ToastKind::Ok, t("toast.log_copied"));
+        }
+        if save_log {
+            self.export_log();
         }
 
         let mut do_check = false;
@@ -539,7 +545,7 @@ impl JokerApp {
                     if self.quest_running {
                         if let Some((name, _, done, needed)) = &self.current_quest {
                             let pct = if *needed > 0.0 { (*done / *needed * 100.0).clamp(0.0, 100.0) } else { 0.0 };
-                            let short: String = name.chars().take(26).collect();
+                            let short = shorten(name, 26);
                             txt = format!("{} · {} · {:.0}%", label, short, pct);
                         }
                     } else if self.badge_running {

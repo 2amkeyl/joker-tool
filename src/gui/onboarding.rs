@@ -14,12 +14,7 @@ impl JokerApp {
         let cur_lang = i18n::lang();
 
         egui::Area::new(Id::new("onboard")).order(Order::Foreground).anchor(Align2::CENTER_CENTER, Vec2::ZERO).show(ctx, |ui| {
-            egui::Frame::default()
-                .fill(card_bg())
-                .stroke(st(1.0, border()))
-                .rounding(rnd(18.0))
-                .inner_margin(mg(28.0))
-                .shadow(egui::Shadow { offset: Vec2::new(0.0, 10.0), blur: 30.0, spread: 0.0, color: Color32::from_black_alpha(150) })
+            popup_frame(18.0, 28.0)
                 .show(ui, |ui| {
                     ui.set_width((screen.width() - 90.0).clamp(300.0, 520.0));
 

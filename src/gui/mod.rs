@@ -207,6 +207,11 @@ fn fmt_dur(secs: u64) -> String {
     else { format!("{}s", secs) }
 }
 
+/// Default name offered when saving the log, e.g. `joker-log-20261201-093015.txt`.
+fn log_export_file_name(now: chrono::DateTime<chrono::Local>) -> String {
+    format!("joker-log-{}.txt", now.format("%Y%m%d-%H%M%S"))
+}
+
 impl JokerApp {
     pub fn new(
         rt: tokio::runtime::Runtime, cfg: AppConfig, log: LogWriter,
@@ -345,6 +350,12 @@ impl JokerApp {
             self.toast(ToastKind::Err, t("toast.stop_first"));
             return;
         }
+        self.sign_out();
+        self.toast(ToastKind::Info, t("toast.logged_out"));
+    }
+
+    /// Forgets the account: token, cookie, fingerprint and the saved copy on disk.
+    fn sign_out(&mut self) {
         self.token_input.clear();
         self.badge_cookie.clear();
         self.badge_fingerprint.clear();
@@ -352,7 +363,16 @@ impl JokerApp {
         self.token_error = None;
         self.drop_session();
         self.persist_config();
-        self.toast(ToastKind::Info, t("toast.logged_out"));
+    }
+
+    /// Discord rejected the token mid-session: stop what is running and sign out once, with a clear reason.
+    fn on_token_rejected(&mut self) {
+        if self.user_info.is_none() { return; }
+        self.stop_all();
+        self.sign_out();
+        let msg = t("notify.token_rejected");
+        self.push_log(format!("[X] {}", msg));
+        self.toast(ToastKind::Err, msg);
     }
 
     fn set_language(&mut self, l: Lang) {
@@ -364,6 +384,7 @@ impl JokerApp {
     fn handle_event(&mut self, ev: ProgressEvent) {
         match ev {
             ProgressEvent::Log(msg) => self.push_log(msg),
+            ProgressEvent::TokenRejected => self.on_token_rejected(),
             ProgressEvent::QuestList(res) => {
                 self.quest_scanning = false;
                 self.quest_scan_cancel = None;
@@ -750,16 +771,8 @@ impl JokerApp {
         });
     }
 
-    fn resolve_light(&self) -> bool {
-        match self.cfg.theme.as_str() {
-            "light" => true,
-            "system" => platform::system_prefers_light().unwrap_or(false),
-            _ => false,
-        }
-    }
-
     fn refresh_theme(&mut self) {
-        let light = self.resolve_light();
+        let light = self.cfg.resolve_light();
         theme::set_light(light);
         theme::set_accent(&self.cfg.accent);
         theme::apply_theme(&self.ctx);
@@ -804,7 +817,8 @@ impl JokerApp {
         out
     }
 
-    fn diagnostics_text(&self) -> String {
+    /// Version, system and state summary shared by the diagnostics report and the exported log.
+    fn diagnostics_header(&self) -> String {
         let onoff = |b: bool| if b { "on" } else { "off" };
         let mut s = String::new();
         s.push_str(&format!("Joker Tool v{}{}\n", updater::CURRENT, if updater::is_prerelease(updater::CURRENT) { " (beta)" } else { "" }));
@@ -828,12 +842,37 @@ impl JokerApp {
                 None => "none".to_string(),
             }
         ));
-        s.push_str("\n--- last 40 log lines ---\n");
-        let skip = self.log_entries.len().saturating_sub(40);
-        for e in self.log_entries.iter().skip(skip) {
-            s.push_str(&format!("[{}] {}\n", e.time, self.redact(&e.text)));
-        }
         s
+    }
+
+    /// The last `last` log lines as `[time] text`, with tokens, IDs, e-mails and the account name masked.
+    fn log_lines(&self, last: usize) -> String {
+        let skip = self.log_entries.len().saturating_sub(last);
+        self.log_entries.iter().skip(skip).map(|e| format!("[{}] {}\n", e.time, self.redact(&e.text))).collect()
+    }
+
+    fn diagnostics_text(&self) -> String {
+        format!("{}\n--- last 40 log lines ---\n{}", self.diagnostics_header(), self.log_lines(40))
+    }
+
+    /// Everything a bug report needs: the diagnostics header followed by the whole (masked) log.
+    fn log_export_text(&self) -> String {
+        format!("{}\n--- full log ---\n{}", self.diagnostics_header(), self.log_lines(usize::MAX))
+    }
+
+    fn export_log(&mut self) {
+        let Some(path) = rfd::FileDialog::new()
+            .set_title(t("log.save_dialog"))
+            .set_file_name(log_export_file_name(chrono::Local::now()))
+            .add_filter("Text (.txt)", &["txt"])
+            .save_file()
+        else {
+            return;
+        };
+        match std::fs::write(&path, self.log_export_text()) {
+            Ok(()) => self.toast(ToastKind::Ok, tf("toast.log_saved", &[&path.display().to_string()])),
+            Err(e) => self.toast(ToastKind::Err, tf("toast.log_save_failed", &[&e.to_string()])),
+        }
     }
 
     fn copy_diagnostics(&mut self) {

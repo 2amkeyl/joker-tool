@@ -45,6 +45,17 @@ fn blob(p: &Painter, center: Pos2, radius: f32, rgb: (u8, u8, u8), alpha: f32) {
     p.add(Shape::mesh(m));
 }
 
+/// Fills `rect` with a four-corner colour gradient; `corners` are top-left, top-right, bottom-right, bottom-left.
+fn gradient_quad(p: &Painter, rect: Rect, corners: [Color32; 4]) {
+    let mut m = Mesh::default();
+    for (pos, color) in [rect.left_top(), rect.right_top(), rect.right_bottom(), rect.left_bottom()].into_iter().zip(corners) {
+        m.colored_vertex(pos, color);
+    }
+    m.add_triangle(0, 1, 2);
+    m.add_triangle(0, 2, 3);
+    p.add(Shape::mesh(m));
+}
+
 const INDIGO: (u8, u8, u8) = (104, 118, 255);
 const TEAL: (u8, u8, u8) = (45, 212, 191);
 
@@ -52,14 +63,7 @@ pub fn backdrop(p: &Painter, rect: Rect, accent: Color32, light: bool) {
     let k = if light { 0.6 } else { 1.0 };
     let acc = (accent.r(), accent.g(), accent.b());
 
-    let mut m = Mesh::default();
-    m.colored_vertex(rect.left_top(), tint(acc, 0.15 * k));
-    m.colored_vertex(rect.right_top(), tint(INDIGO, 0.10 * k));
-    m.colored_vertex(rect.right_bottom(), tint(TEAL, 0.07 * k));
-    m.colored_vertex(rect.left_bottom(), tint(acc, 0.0));
-    m.add_triangle(0, 1, 2);
-    m.add_triangle(0, 2, 3);
-    p.add(Shape::mesh(m));
+    gradient_quad(p, rect, [tint(acc, 0.15 * k), tint(INDIGO, 0.10 * k), tint(TEAL, 0.07 * k), tint(acc, 0.0)]);
 
     let span = rect.width().max(rect.height());
     blob(p, pos2(rect.left() + rect.width() * 0.12, rect.top() - rect.height() * 0.04), span * 0.6, acc, 0.22 * k);
@@ -86,13 +90,7 @@ pub fn backdrop(p: &Painter, rect: Rect, accent: Color32, light: bool) {
 pub fn sidebar_wash(p: &Painter, rect: Rect, accent: Color32, light: bool) {
     let k = if light { 0.6 } else { 1.0 };
     let acc = (accent.r(), accent.g(), accent.b());
-    let mut m = Mesh::default();
-    m.colored_vertex(rect.left_top(), tint(acc, 0.0));
-    m.colored_vertex(rect.right_top(), tint(acc, 0.0));
-    m.colored_vertex(rect.right_bottom(), tint(acc, 0.11 * k));
-    m.colored_vertex(rect.left_bottom(), tint(acc, 0.11 * k));
-    m.add_triangle(0, 1, 2);
-    m.add_triangle(0, 2, 3);
-    p.add(Shape::mesh(m));
+    let (clear, glow) = (tint(acc, 0.0), tint(acc, 0.11 * k));
+    gradient_quad(p, rect, [clear, clear, glow, glow]);
     blob(p, pos2(rect.left() + rect.width() * 0.2, rect.bottom() + 20.0), rect.height() * 0.5, acc, 0.14 * k);
 }

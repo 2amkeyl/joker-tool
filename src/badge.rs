@@ -10,7 +10,7 @@ use tokio::time::sleep;
 use tokio_util::sync::CancellationToken;
 
 use crate::events::ProgressEvent;
-use crate::quest::{get_build_number, validate_token};
+use crate::quest::{get_build_number, unix_f64, validate_token};
 
 const SCIENCE_URL: &str = "https://discord.com/api/v9/science";
 const ME_URL: &str = "https://discord.com/api/v9/users/@me?with_analytics_token=true";
@@ -24,10 +24,6 @@ const MAX_GAMES: usize = 200;
 
 const USER_AGENT_BADGE: &str = "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 \
     (KHTML, like Gecko) discord/1.0.9253 Chrome/148.0.7778.280 Electron/42.7.1 Safari/537.36";
-
-fn unix_f64() -> f64 {
-    SystemTime::now().duration_since(UNIX_EPOCH).map(|d| d.as_secs_f64()).unwrap_or(0.0)
-}
 
 fn now_ms() -> u64 {
     SystemTime::now().duration_since(UNIX_EPOCH).map(|d| d.as_millis() as u64).unwrap_or(0)
@@ -87,6 +83,8 @@ pub fn generate_fingerprint(token: &str, exe_path: &str) -> Result<String, Strin
     let uid = get_user_id_from_token(token);
     if uid.is_empty() { return Err("Token không hợp lệ để lấy User ID.".into()); }
 
+    // The template doubles its braces ({{ }}) for format!, so it is not a useless format.
+    #[allow(clippy::useless_format)]
     let ps_script = format!(r#"
 param(
   [string]$Path,

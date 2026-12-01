@@ -169,7 +169,7 @@ fn illus_login(p: &Painter, r: Rect, accent: Color32) {
     }
     let btn = Rect::from_min_size(pos2(field.right() + 10.0, field.top()), vec2(r.right() - field.right() - 10.0, 30.0));
     p.rect_filled(btn, rnd(8.0), accent);
-    p.text(btn.center(), Align2::CENTER_CENTER, "✓", fb(14.0), Color32::WHITE);
+    p.text(btn.center(), Align2::CENTER_CENTER, egui_phosphor::regular::CHECK, FontId::new(16.0, FontFamily::Proportional), Color32::WHITE);
     p.circle_filled(pos2(r.left() + 12.0, r.bottom() - 14.0), 5.0, GREEN);
     p.text(pos2(r.left() + 24.0, r.bottom() - 14.0), Align2::LEFT_CENTER, "Đã đăng nhập / Signed in", f(11.0), GREEN);
 }

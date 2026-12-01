@@ -3,6 +3,8 @@ use crate::updater::UpdateInfo;
 
 #[derive(Debug, Clone)]
 pub enum ProgressEvent {
+    /// Discord answered 401 to a request that used the saved token: it is expired or revoked.
+    TokenRejected,
     Log(String),
     QuestList(Result<Vec<QuestInfo>, String>),
     QuestsFound { new: Vec<QuestInfo>, all_ids: Vec<String> },

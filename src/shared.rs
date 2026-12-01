@@ -45,6 +45,7 @@ impl Shared {
                     self.toast(t("notify.badge_fail").to_string());
                 }
             }
+            ProgressEvent::TokenRejected => self.toast(t("notify.token_rejected").to_string()),
             ProgressEvent::HypeSquadResult { success, .. } => {
                 self.stats.lock().finish("hype", *success as u32, (!*success) as u32);
                 if *success { self.toast(t("notify.hype_done").to_string()); }

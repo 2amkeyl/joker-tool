@@ -31,6 +31,7 @@ parking_lot = "0.12"
 image = { version = "0.25", default-features = false, features = ["png"] }
 rfd = "0.15"
 sha2 = "0.10"
+ed25519-dalek = { version = "2", default-features = false }
 egui-phosphor = { version = "0.7", features = ["fill"] }
 
 [build-dependencies]

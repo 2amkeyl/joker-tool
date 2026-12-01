@@ -248,7 +248,7 @@ const ENTRIES: &[(&str, &str, &str)] = &[
     ("pal.accent", "Màu chủ đạo: {0}", "Accent color: {0}"),
     ("pal.dark", "Chuyển sang giao diện tối", "Switch to dark theme"),
     ("pal.diag", "Sao chép thông tin chẩn đoán", "Copy diagnostics"),
-    ("pal.footer", "↑↓ chọn  ·  Enter chạy  ·  Esc đóng", "↑↓ select  ·  Enter run  ·  Esc close"),
+    ("pal.footer", "Phím lên/xuống để chọn  ·  Enter chạy  ·  Esc đóng", "Up/Down to select  ·  Enter run  ·  Esc close"),
     ("pal.go_tab", "Đi tới {0}", "Go to {0}"),
     ("pal.hint", "Gõ lệnh, ví dụ: quet, sang, english...", "Type a command, e.g. scan, light, tieng viet..."),
     ("pal.lang_en", "Đổi ngôn ngữ sang English", "Switch language to English"),
@@ -290,7 +290,10 @@ const ENTRIES: &[(&str, &str, &str)] = &[
     ("quest.sort_expiry", "Sắp hết hạn", "Ending soon"),
     ("quest.sort_name", "Tên", "Name"),
     ("quest.queue_title", "Hàng đợi cày ({0})", "Run queue ({0})"),
-    ("quest.queue_hint", "Kéo để đổi thứ tự — quest được cày từ trên xuống.", "Drag to reorder — quests run top to bottom."),
+    ("quest.queue_hint", "Kéo thả, bấm nút lên/xuống hoặc nhấn Alt + phím mũi tên để đổi thứ tự — quest được cày từ trên xuống.", "Drag, use the up/down buttons or press Alt + an arrow key to reorder — quests run top to bottom."),
+    ("quest.move_up", "Đưa lên", "Move up"),
+    ("quest.move_down", "Đưa xuống", "Move down"),
+    ("quest.queue_row", "Vị trí {0}/{1}: {2}", "Position {0} of {1}: {2}"),
     ("quest.left_d", "còn {0}n {1}g", "{0}d {1}h left"),
     ("quest.left_h", "còn {0}g {1}p", "{0}h {1}m left"),
     ("quest.left_m", "còn {0} phút", "{0} min left"),
@@ -326,4 +329,45 @@ const ENTRIES: &[(&str, &str, &str)] = &[
     ("account.settings", "Cài đặt", "Settings"),
     ("account.hint_out", "Nhập token ở thanh phía trên để đăng nhập.", "Enter a token in the top bar to sign in."),
     ("account.stats", "Hoạt động của bạn", "Your activity"),
+    ("notify.token_rejected", "Discord đã từ chối token (hết hạn hoặc bị thu hồi). Đã đăng xuất, hãy đăng nhập lại.", "Discord rejected the token (expired or revoked). You were signed out, please sign in again."),
+    ("log.save", "Lưu", "Save"),
+    ("log.save_hint", "Lưu nhật ký ra file .txt (đã che token, ID, email và tên tài khoản)", "Save the log as a .txt file (token, IDs, e-mail and account name are masked)"),
+    ("log.save_dialog", "Lưu nhật ký", "Save log"),
+    ("toast.log_saved", "Đã lưu nhật ký: {0}", "Log saved: {0}"),
+    ("toast.log_save_failed", "Không lưu được nhật ký: {0}", "Couldn't save the log: {0}"),
 ];
+
+#[cfg(test)]
+mod tests {
+    use super::ENTRIES;
+    use eframe::egui::{Context, FontFamily, FontId, RawInput};
+
+    /// A character missing from the UI fonts is drawn as an empty box, which is easy to miss in review
+    /// (arrows and check marks are not in the bundled fonts, for example).
+    #[test]
+    fn every_translated_character_exists_in_the_ui_fonts() {
+        let ctx = Context::default();
+        crate::setup_custom_fonts(&ctx);
+        let mut missing: Vec<String> = Vec::new();
+        let _ = ctx.run(RawInput::default(), |ctx| {
+            ctx.fonts(|fonts| {
+                for (key, vi, en) in ENTRIES {
+                    for (lang, text) in [("vi", vi), ("en", en)] {
+                        // egui uses '?' itself as the stand-in for missing glyphs, so has_glyph('?') is always false
+                        // for the bold family even though the font does contain it.
+                        for c in text.chars().filter(|c| !c.is_whitespace() && *c != '?') {
+                            for family in [FontFamily::Proportional, crate::ui::theme::bold()] {
+                                if !fonts.has_glyph(&FontId::new(14.0, family.clone()), c) {
+                                    missing.push(format!("{key} [{lang}] {c:?} ({family:?})"));
+                                }
+                            }
+                        }
+                    }
+                }
+            });
+        });
+        missing.sort();
+        missing.dedup();
+        assert!(missing.is_empty(), "characters without a glyph:\n{}", missing.join("\n"));
+    }
+}

@@ -36,7 +36,7 @@ static BUILD_RE: LazyLock<Regex> = LazyLock::new(|| {
 static BUILD_CACHE: LazyLock<parking_lot::Mutex<(u64, f64)>> =
     LazyLock::new(|| parking_lot::Mutex::new((FALLBACK_BUILD, 0.0)));
 
-fn unix_f64() -> f64 {
+pub(crate) fn unix_f64() -> f64 {
     SystemTime::now()
         .duration_since(UNIX_EPOCH)
         .map(|d| d.as_secs_f64())
@@ -264,12 +264,23 @@ fn normalize_quests(data: Value) -> Vec<Value> {
     quests
 }
 
-pub async fn fetch_quests(token: &str, cancel: &CancellationToken) -> Result<Vec<QuestInfo>, String> {
+/// Tells the UI that Discord refused the saved token, so it can sign out instead of failing again and again.
+fn report_rejected(tx: Option<&UnboundedSender<ProgressEvent>>) {
+    if let Some(tx) = tx {
+        let _ = tx.send(ProgressEvent::TokenRejected);
+    }
+}
+
+pub async fn fetch_quests(token: &str, cancel: &CancellationToken, tx: Option<&UnboundedSender<ProgressEvent>>) -> Result<Vec<QuestInfo>, String> {
     let api = DiscordApi::new(token).await.map_err(|e| e.to_string())?;
     let (status, data) = api.get("/quests/@me", cancel).await;
     match status {
         200 => {}
         0 => return Err("network".to_string()),
+        401 => {
+            report_rejected(tx);
+            return Err("HTTP 401".to_string());
+        }
         s => return Err(format!("HTTP {}", s)),
     }
     let quests = normalize_quests(data.unwrap_or(Value::Null));
@@ -298,7 +309,7 @@ pub async fn fetch_quests(token: &str, cancel: &CancellationToken) -> Result<Vec
 }
 
 pub async fn list_quests(token: String, tx: UnboundedSender<ProgressEvent>, cancel: CancellationToken) {
-    let result = fetch_quests(&token, &cancel).await;
+    let result = fetch_quests(&token, &cancel, Some(&tx)).await;
     let _ = tx.send(ProgressEvent::QuestList(result));
 }
 
@@ -318,7 +329,7 @@ pub async fn watch_quests(
             _ = cancel.cancelled() => return,
             _ = sleep(wait) => {}
         }
-        if let Ok(list) = fetch_quests(&token, &cancel).await {
+        if let Ok(list) = fetch_quests(&token, &cancel, Some(&tx)).await {
             let available: Vec<&QuestInfo> = list.iter().filter(|q| q.selectable()).collect();
             let new: Vec<QuestInfo> = if baseline {
                 Vec::new()
@@ -374,6 +385,7 @@ impl DiscordApi {
                 Ok(resp) => {
                     let status = resp.status().as_u16();
                     let body: Value = resp.json().await.unwrap_or(Value::Null);
+                    if status == 401 { report_rejected(self.notify.as_ref()); }
 
                     if status == 429 {
                         let retry_after = body.get("retry_after").and_then(|v| v.as_f64()).unwrap_or(5.0);
@@ -543,6 +555,53 @@ async fn run_quest_inner(api: &DiscordApi, tx: &UnboundedSender<ProgressEvent>, 
 #[derive(Debug)]
 enum QuestError { Abort(String), Fail(String) }
 
+/// How many progress checks in a row may pass without Discord moving the counter forward.
+const STALL_LIMIT: u32 = 10;
+
+/// Detects a quest that stopped advancing: progress has to grow at least once every `STALL_LIMIT` checks.
+struct StallGuard { last: f64, stalled: u32 }
+
+impl StallGuard {
+    fn new(start: f64) -> Self { Self { last: start, stalled: 0 } }
+
+    fn check(&mut self, sec_done: f64) -> Result<(), QuestError> {
+        if sec_done > self.last {
+            self.last = sec_done;
+            self.stalled = 0;
+            return Ok(());
+        }
+        self.stalled += 1;
+        if self.stalled >= STALL_LIMIT { Err(QuestError::Fail("Discord không cập nhật tiến độ (kẹt).".into())) } else { Ok(()) }
+    }
+}
+
+/// Counts a failed request and gives up after `MAX_FAILS` in a row.
+fn count_failure(fails: &mut u32, status: u16) -> Result<(), QuestError> {
+    *fails += 1;
+    if *fails >= MAX_FAILS { Err(QuestError::Fail(format!("Lỗi liên tục (HTTP {}).", status))) } else { Ok(()) }
+}
+
+/// True when a progress response reports the quest as completed.
+fn body_completed(body: &Option<Value>) -> bool {
+    body.as_ref().and_then(|b| b.get("completed_at")).map(|v| !v.is_null()).unwrap_or(false)
+}
+
+/// Waits `secs` seconds, returning early with `Abort` when the task is cancelled.
+async fn sleep_or_abort(cancel: &CancellationToken, secs: u64) -> Result<(), QuestError> {
+    tokio::select! {
+        _ = cancel.cancelled() => Err(QuestError::Abort("Đã huỷ.".into())),
+        _ = sleep(Duration::from_secs(secs)) => Ok(()),
+    }
+}
+
+/// Final step of both runners: accept an explicit completion, otherwise wait briefly and ask Discord.
+async fn confirm_completion(api: &DiscordApi, qid: &str, status: u16, body: &Option<Value>, cancel: &CancellationToken, not_done: &str) -> Result<(), QuestError> {
+    if status == 200 && body_completed(body) { return Ok(()); }
+    sleep_or_abort(cancel, 2).await?;
+    if verify_completed(api, qid, cancel).await { return Ok(()); }
+    Err(QuestError::Fail(not_done.into()))
+}
+
 async fn enroll_quest(api: &DiscordApi, quest: &Value, cancel: &CancellationToken) -> bool {
     let qid = match quest.get("id").and_then(|v| v.as_str()) { Some(s) => s, None => return false };
     let payload = json!({ "location": 11, "is_targeted": false, "metadata_raw": null, "metadata_sealed": null });
@@ -573,9 +632,8 @@ async fn complete_video(api: &DiscordApi, quest: &Value, name: &str, task_type: 
     let speed = 7.0;
     let max_future = 10.0;
     let mut fails = 0u32;
-    let mut no_progress_loops = 0;
+    let mut stall = StallGuard::new(sec_done);
     let mut last_emit = Instant::now() - Duration::from_secs(10);
-    let mut last_sec_done = sec_done;
 
     while sec_done < sec_needed {
         if cancel.is_cancelled() { return Err(QuestError::Abort("Đã huỷ.".into())); }
@@ -589,39 +647,25 @@ async fn complete_video(api: &DiscordApi, quest: &Value, name: &str, task_type: 
 
             if status == 200 {
                 fails = 0;
-                if body.as_ref().and_then(|b| b.get("completed_at")).map(|v| !v.is_null()).unwrap_or(false) { return Ok(()); }
+                if body_completed(&body) { return Ok(()); }
                 sec_done = timestamp.min(sec_needed);
-                
-                if sec_done > last_sec_done {
-                    no_progress_loops = 0;
-                    last_sec_done = sec_done;
-                } else {
-                    no_progress_loops += 1;
-                    if no_progress_loops >= 10 {
-                        return Err(QuestError::Fail("Discord không cập nhật tiến độ (kẹt).".into()));
-                    }
-                }
-                
+                stall.check(sec_done)?;
+
                 if last_emit.elapsed().as_millis() > 500 {
                     let _ = tx.send(ProgressEvent::QuestUpdate { name: name.to_string(), task_type: task_type.to_string(), sec_done, sec_needed });
                     last_emit = Instant::now();
                 }
             } else {
-                fails += 1;
-                if fails >= MAX_FAILS { return Err(QuestError::Fail(format!("Lỗi liên tục (HTTP {}).", status))); }
-                tokio::select! { _ = cancel.cancelled() => return Err(QuestError::Abort("Đã huỷ.".into())), _ = sleep(Duration::from_secs(2)) => {} }
+                count_failure(&mut fails, status)?;
+                sleep_or_abort(cancel, 2).await?;
             }
         }
         if timestamp >= sec_needed { break; }
-        tokio::select! { _ = cancel.cancelled() => return Err(QuestError::Abort("Đã huỷ.".into())), _ = sleep(Duration::from_secs(1)) => {} }
+        sleep_or_abort(cancel, 1).await?;
     }
 
     let (status, body) = api.post(&format!("/quests/{}/video-progress", qid), Some(json!({"timestamp": sec_needed})), cancel).await;
-    if status == 200 && body.as_ref().and_then(|b| b.get("completed_at")).map(|v| !v.is_null()).unwrap_or(false) { return Ok(()); }
-
-    tokio::select! { _ = cancel.cancelled() => return Err(QuestError::Abort("Đã huỷ.".into())), _ = sleep(Duration::from_secs(2)) => {} }
-    if verify_completed(api, &qid, cancel).await { return Ok(()); }
-    Err(QuestError::Fail("Gửi xong nhưng Discord chưa báo hoàn thành.".into()))
+    confirm_completion(api, &qid, status, &body, cancel, "Gửi xong nhưng Discord chưa báo hoàn thành.").await
 }
 
 async fn complete_heartbeat(api: &DiscordApi, quest: &Value, name: &str, task_type: &str, tx: &UnboundedSender<ProgressEvent>, cancel: &CancellationToken) -> Result<(), QuestError> {
@@ -630,8 +674,7 @@ async fn complete_heartbeat(api: &DiscordApi, quest: &Value, name: &str, task_ty
     let mut sec_done = get_seconds_done(quest, sec_needed as i64);
     let stream_key = if task_type == "PLAY_ACTIVITY" { "call:0:1".to_string() } else { format!("call:0:{}", rand::random::<u32>() % 29000 + 1000) };
     let mut fails = 0u32;
-    let mut no_progress_loops = 0;
-    let mut last_sec_done = sec_done;
+    let mut stall = StallGuard::new(sec_done);
 
     while sec_done < sec_needed {
         if cancel.is_cancelled() { return Err(QuestError::Abort("Đã huỷ.".into())); }
@@ -648,31 +691,17 @@ async fn complete_heartbeat(api: &DiscordApi, quest: &Value, name: &str, task_ty
                     }
                 }
             }
-            if body.as_ref().and_then(|b| b.get("completed_at")).map(|v| !v.is_null()).unwrap_or(false) || sec_done >= sec_needed { break; }
-            
-            if sec_done > last_sec_done {
-                no_progress_loops = 0;
-                last_sec_done = sec_done;
-            } else {
-                no_progress_loops += 1;
-                if no_progress_loops >= 10 {
-                    return Err(QuestError::Fail("Discord không cập nhật tiến độ (kẹt).".into()));
-                }
-            }
+            if body_completed(&body) || sec_done >= sec_needed { break; }
+            stall.check(sec_done)?;
         } else {
-            fails += 1;
-            if fails >= MAX_FAILS { return Err(QuestError::Fail(format!("Lỗi liên tục (HTTP {}).", status))); }
+            count_failure(&mut fails, status)?;
         }
 
-        tokio::select! { _ = cancel.cancelled() => return Err(QuestError::Abort("Đã huỷ.".into())), _ = sleep(Duration::from_secs(HEARTBEAT_INTERVAL)) => {} }
+        sleep_or_abort(cancel, HEARTBEAT_INTERVAL).await?;
     }
 
     let (status, body) = api.post(&format!("/quests/{}/heartbeat", qid), Some(json!({"stream_key": stream_key, "terminal": true})), cancel).await;
-    if status == 200 && body.as_ref().and_then(|b| b.get("completed_at")).map(|v| !v.is_null()).unwrap_or(false) { return Ok(()); }
-
-    tokio::select! { _ = cancel.cancelled() => return Err(QuestError::Abort("Đã huỷ.".into())), _ = sleep(Duration::from_secs(2)) => {} }
-    if verify_completed(api, &qid, cancel).await { return Ok(()); }
-    Err(QuestError::Fail("Heartbeat xong nhưng Discord chưa báo hoàn thành.".into()))
+    confirm_completion(api, &qid, status, &body, cancel, "Heartbeat xong nhưng Discord chưa báo hoàn thành.").await
 }
 
 async fn verify_completed(api: &DiscordApi, qid: &str, cancel: &CancellationToken) -> bool {
@@ -685,4 +714,76 @@ async fn verify_completed(api: &DiscordApi, qid: &str, cancel: &CancellationToke
         }
     }
     false
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    fn offline_api() -> DiscordApi {
+        DiscordApi { http: reqwest::Client::new(), notify: None }
+    }
+
+    #[test]
+    fn stall_guard_trips_only_after_the_limit_and_resets_on_progress() {
+        let mut guard = StallGuard::new(100.0);
+        for _ in 0..STALL_LIMIT - 1 {
+            assert!(guard.check(100.0).is_ok());
+        }
+        assert!(guard.check(101.0).is_ok(), "progress resets the counter");
+        for _ in 0..STALL_LIMIT - 1 {
+            assert!(guard.check(101.0).is_ok());
+        }
+        assert!(matches!(guard.check(101.0), Err(QuestError::Fail(_))), "the limit-th stalled check fails");
+        assert!(matches!(guard.check(50.0), Err(QuestError::Fail(_))), "going backwards is not progress");
+    }
+
+    #[test]
+    fn report_rejected_sends_one_event_and_tolerates_no_listener() {
+        let (tx, mut rx) = tokio::sync::mpsc::unbounded_channel();
+        report_rejected(Some(&tx));
+        assert!(matches!(rx.try_recv(), Ok(ProgressEvent::TokenRejected)));
+        assert!(rx.try_recv().is_err());
+        report_rejected(None);
+    }
+
+    #[test]
+    fn count_failure_gives_up_after_max_fails() {
+        let mut fails = 0;
+        for _ in 0..MAX_FAILS - 1 {
+            assert!(count_failure(&mut fails, 500).is_ok());
+        }
+        assert!(matches!(count_failure(&mut fails, 500), Err(QuestError::Fail(m)) if m.contains("500")));
+    }
+
+    #[test]
+    fn body_completed_needs_a_non_null_completed_at() {
+        assert!(body_completed(&Some(json!({ "completed_at": "2026-01-01T00:00:00Z" }))));
+        assert!(!body_completed(&Some(json!({ "completed_at": null }))));
+        assert!(!body_completed(&Some(json!({ "progress": {} }))));
+        assert!(!body_completed(&None));
+    }
+
+    #[tokio::test]
+    async fn sleep_or_abort_stops_when_cancelled_and_waits_otherwise() {
+        let cancelled = CancellationToken::new();
+        cancelled.cancel();
+        assert!(matches!(sleep_or_abort(&cancelled, 30).await, Err(QuestError::Abort(_))));
+        assert!(sleep_or_abort(&CancellationToken::new(), 0).await.is_ok());
+    }
+
+    #[tokio::test]
+    async fn confirm_completion_accepts_an_explicit_completion_without_waiting_or_asking() {
+        let body = Some(json!({ "completed_at": "2026-01-01T00:00:00Z" }));
+        let res = tokio::time::timeout(Duration::from_millis(500), confirm_completion(&offline_api(), "1", 200, &body, &CancellationToken::new(), "x")).await;
+        assert!(matches!(res, Ok(Ok(()))));
+    }
+
+    #[tokio::test]
+    async fn confirm_completion_honours_cancellation_before_asking_discord() {
+        let cancel = CancellationToken::new();
+        cancel.cancel();
+        let res = confirm_completion(&offline_api(), "1", 500, &None, &cancel, "x").await;
+        assert!(matches!(res, Err(QuestError::Abort(_))));
+    }
 }

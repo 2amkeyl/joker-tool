@@ -108,7 +108,20 @@ impl Default for AppConfig {
 }
 
 impl AppConfig {
+    /// Whether the light theme applies right now ("system" follows the OS setting).
+    pub fn resolve_light(&self) -> bool {
+        match self.theme.as_str() {
+            "light" => true,
+            "system" => crate::platform::system_prefers_light().unwrap_or(false),
+            _ => false,
+        }
+    }
+
+    /// Where config, stats and logs live. `JOKER_TOOL_DATA_DIR` overrides the default (portable use, tests).
     pub fn dir() -> PathBuf {
+        if let Some(dir) = std::env::var_os("JOKER_TOOL_DATA_DIR").filter(|d| !d.is_empty()) {
+            return PathBuf::from(dir);
+        }
         directories::ProjectDirs::from("", "", "JokerTool").map(|d| d.config_dir().to_path_buf()).unwrap_or_else(|| PathBuf::from("."))
     }
     pub fn config_path() -> PathBuf { Self::dir().join("config.json") }

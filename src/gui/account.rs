@@ -6,12 +6,18 @@ enum MenuAction {
     CopyId(String),
 }
 
+/// 0 when the menu is closed, 1 when fully open. It must be advanced every frame, also while the
+/// menu is closed, so the value returns to 0 and the next opening animates again.
+pub(super) fn menu_progress(ctx: &egui::Context, open: bool) -> f32 {
+    ctx.animate_bool_with_time(egui::Id::new("account_menu_open"), open, 0.18)
+}
+
 impl JokerApp {
     pub(super) fn render_account_menu(&mut self, ctx: &egui::Context) {
-        if !self.account_menu_open { return; }
+        let progress = menu_progress(ctx, self.account_menu_open);
+        if progress <= 0.0 { return; }
         let anchor_rect = self.top_account_rect;
         let pivot = Align2::RIGHT_TOP;
-        let progress = ctx.animate_bool_with_time(egui::Id::new("account_menu_open"), true, 0.18);
         let pos = pos2(anchor_rect.right(), anchor_rect.bottom() + 8.0 + (1.0 - progress) * 8.0);
 
         let user = self.user_info.as_ref().map(|u| (u.display(), u.username.clone(), u.global_name.clone().filter(|g| !g.is_empty()), u.id.clone()));
@@ -30,12 +36,7 @@ impl JokerApp {
             .fixed_pos(pos)
             .show(ctx, |ui| {
                 ui.set_opacity(progress);
-                egui::Frame::default()
-                    .fill(card_bg())
-                    .stroke(st(1.0, border()))
-                    .rounding(rnd(16.0))
-                    .inner_margin(mg(16.0))
-                    .shadow(egui::epaint::Shadow { offset: vec2(0.0, 10.0), blur: 30.0, spread: 0.0, color: Color32::from_black_alpha(if is_light() { 50 } else { 130 }) })
+                popup_frame(16.0, 16.0)
                     .show(ui, |ui| {
                         ui.set_width(300.0);
                         ui.spacing_mut().item_spacing.y = 4.0;

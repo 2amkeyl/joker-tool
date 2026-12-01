@@ -1,16 +1,27 @@
+use base64::Engine;
+use ed25519_dalek::{Signature, VerifyingKey};
 use serde_json::Value;
 use sha2::{Digest, Sha256};
 use std::time::Duration;
 
 const REPO: &str = "2amkeyl/joker-tool";
 const EXE_ASSET: &str = "JokerTool.exe";
+const SIG_ASSET: &str = "JokerTool.exe.sig";
 pub const CURRENT: &str = env!("CARGO_PKG_VERSION");
+
+/// Base64 of the 32-byte Ed25519 public key that release builds are signed with
+/// (generate the pair with `tools/gen_signing_key.py`). While this is empty, in-app installation is
+/// refused and updates must be downloaded manually from the Releases page.
+const UPDATE_PUBLIC_KEY: &str = "";
+
+const MAX_EXE_BYTES: u64 = 150 * 1024 * 1024;
+const MAX_SIG_BYTES: usize = 1024;
 
 #[derive(Debug, Clone)]
 pub struct UpdateInfo {
     pub version: String,
     pub url: String,
-    pub sha256: Option<String>,
+    pub sig_url: Option<String>,
 }
 
 pub fn is_prerelease(v: &str) -> bool { v.trim_start_matches(['v', 'V']).contains('-') }
@@ -109,20 +120,62 @@ pub async fn check() -> Result<Option<UpdateInfo>, String> {
         .and_then(|a| a.iter().find(|x| x["name"].as_str() == Some(EXE_ASSET)))
         .ok_or_else(|| format!("Bản {} chưa có file {}", tag, EXE_ASSET))?;
     let url = asset["browser_download_url"].as_str().ok_or("Thiếu link tải")?.to_string();
-    let sha256 = asset["digest"].as_str().and_then(|d| d.strip_prefix("sha256:")).map(|s| s.to_lowercase());
-    Ok(Some(UpdateInfo { version: tag, url, sha256 }))
+    let sig_url = rel["assets"]
+        .as_array()
+        .and_then(|a| a.iter().find(|x| x["name"].as_str() == Some(SIG_ASSET)))
+        .and_then(|x| x["browser_download_url"].as_str())
+        .map(str::to_string);
+    Ok(Some(UpdateInfo { version: tag, url, sig_url }))
+}
+
+/// The exact bytes that are signed. Binding the version stops a validly signed older build from being
+/// re-labelled as a newer release; binding the hash stops a swapped file from reusing a signature.
+/// Must match `signed_message` in tools/sign_release.py.
+fn signed_message(version: &str, sha256_hex: &str) -> Vec<u8> {
+    format!("joker-tool-update-v1\nversion={}\nsha256={}\n", version.trim().trim_start_matches(['v', 'V']), sha256_hex).into_bytes()
+}
+
+/// Checks that `exe` is the file the maintainer signed for `version`.
+fn verify_release(public_key_b64: &str, version: &str, exe: &[u8], sig_b64: &str) -> Result<(), String> {
+    let b64 = base64::engine::general_purpose::STANDARD;
+    let key_bytes: [u8; 32] = b64
+        .decode(public_key_b64.trim())
+        .ok()
+        .and_then(|b| b.try_into().ok())
+        .ok_or("Khoá công khai nhúng trong app không hợp lệ.")?;
+    let key = VerifyingKey::from_bytes(&key_bytes).map_err(|_| "Khoá công khai nhúng trong app không hợp lệ.")?;
+    let sig_bytes: [u8; 64] = b64
+        .decode(sig_b64.trim())
+        .ok()
+        .and_then(|b| b.try_into().ok())
+        .ok_or("File chữ ký (.sig) không hợp lệ.")?;
+    let sha256_hex: String = Sha256::digest(exe).iter().map(|b| format!("{:02x}", b)).collect();
+    key.verify_strict(&signed_message(version, &sha256_hex), &Signature::from_bytes(&sig_bytes))
+        .map_err(|_| "Chữ ký không khớp, đã huỷ cập nhật để an toàn.".to_string())
+}
+
+async fn fetch_limited(url: &str, limit: u64, timeout: u64) -> Result<Vec<u8>, String> {
+    let resp = client(timeout)?.get(url).send().await.map_err(|e| format!("Tải thất bại: {}", e))?;
+    if !resp.status().is_success() { return Err(format!("Tải thất bại (mã {})", resp.status().as_u16())); }
+    if resp.content_length().is_some_and(|n| n > limit) { return Err("File tải về quá lớn, đã huỷ.".into()); }
+    let bytes = resp.bytes().await.map_err(|e| format!("Tải thất bại: {}", e))?;
+    if bytes.len() as u64 > limit { return Err("File tải về quá lớn, đã huỷ.".into()); }
+    Ok(bytes.to_vec())
 }
 
 pub async fn download_and_install(info: &UpdateInfo) -> Result<(), String> {
-    let resp = client(300)?.get(&info.url).send().await.map_err(|e| format!("Tải thất bại: {}", e))?;
-    if !resp.status().is_success() { return Err(format!("Tải thất bại (mã {})", resp.status().as_u16())); }
-    let bytes = resp.bytes().await.map_err(|e| format!("Tải thất bại: {}", e))?;
-
-    if bytes.len() < 500_000 || &bytes[..2] != b"MZ" { return Err("File tải về không phải chương trình hợp lệ.".into()); }
-    if let Some(expected) = &info.sha256 {
-        let got: String = Sha256::digest(&bytes).iter().map(|b| format!("{:02x}", b)).collect();
-        if &got != expected { return Err("Sai mã SHA-256, đã huỷ cập nhật để an toàn.".into()); }
+    if UPDATE_PUBLIC_KEY.is_empty() {
+        return Err("Cập nhật tự động đang tắt vì app chưa có khoá ký công khai. Hãy tải bản mới thủ công ở trang Releases.".into());
     }
+    let Some(sig_url) = &info.sig_url else {
+        return Err(format!("Bản {} chưa có chữ ký ({}), không cập nhật tự động.", info.version, SIG_ASSET));
+    };
+
+    let bytes = fetch_limited(&info.url, MAX_EXE_BYTES, 300).await?;
+    if bytes.len() < 500_000 || &bytes[..2] != b"MZ" { return Err("File tải về không phải chương trình hợp lệ.".into()); }
+    let sig = fetch_limited(sig_url, MAX_SIG_BYTES as u64, 30).await?;
+    let sig = String::from_utf8(sig).map_err(|_| "File chữ ký (.sig) không hợp lệ.".to_string())?;
+    verify_release(UPDATE_PUBLIC_KEY, &info.version, &bytes, &sig)?;
 
     let exe = std::env::current_exe().map_err(|e| e.to_string())?;
     let new_path = exe.with_extension("new");
@@ -158,7 +211,40 @@ pub fn cleanup_old() {
 
 #[cfg(test)]
 mod tests {
-    use super::is_newer;
+    use super::{is_newer, verify_release};
+
+    // Produced by tools/sign_release.py with a throw-away key (never a release key), so these
+    // cases also prove the Python signer and the Rust verifier agree on the manifest format.
+    const TEST_PUBLIC_KEY: &str = "8PWjsKs6d7a3mfbaIJIhoVME5Z+DVp5Kmioou/1S8ps=";
+    const OTHER_PUBLIC_KEY: &str = "Y7uhtfXRrxzpYVSiGwrnxAW+xCrInZvuoCuyAhUaxSM=";
+    const TEST_EXE: &[u8] = b"MZ joker-tool signed-update test payload";
+    const TEST_SIG: &str = "E736Nv0PC66v6R2YLZw67voRgglXSX2XOqXu5w4vEblQNXWdCmnfvMrH/5Y+GB/oxvRb37Njn6EeRo1xwQhADQ==";
+
+    #[test]
+    fn accepts_the_signed_release() {
+        assert!(verify_release(TEST_PUBLIC_KEY, "v2.0.1", TEST_EXE, TEST_SIG).is_ok());
+        assert!(verify_release(TEST_PUBLIC_KEY, "2.0.1", TEST_EXE, &format!("{TEST_SIG}\n")).is_ok());
+    }
+
+    #[test]
+    fn rejects_tampered_or_mislabelled_releases() {
+        let mut swapped = TEST_EXE.to_vec();
+        swapped[5] ^= 1;
+        assert!(verify_release(TEST_PUBLIC_KEY, "2.0.1", &swapped, TEST_SIG).is_err());
+        assert!(verify_release(TEST_PUBLIC_KEY, "2.0.2", TEST_EXE, TEST_SIG).is_err(), "version is part of the signature");
+        assert!(verify_release(TEST_PUBLIC_KEY, "1.9.0", TEST_EXE, TEST_SIG).is_err(), "no relabelling as another version");
+        assert!(verify_release(OTHER_PUBLIC_KEY, "2.0.1", TEST_EXE, TEST_SIG).is_err(), "a different key must not verify");
+    }
+
+    #[test]
+    fn rejects_malformed_inputs() {
+        assert!(verify_release("", "2.0.1", TEST_EXE, TEST_SIG).is_err());
+        assert!(verify_release("not base64!", "2.0.1", TEST_EXE, TEST_SIG).is_err());
+        assert!(verify_release(TEST_PUBLIC_KEY, "2.0.1", TEST_EXE, "").is_err());
+        assert!(verify_release(TEST_PUBLIC_KEY, "2.0.1", TEST_EXE, "AAAA").is_err());
+        let truncated = &TEST_SIG[..TEST_SIG.len() - 4];
+        assert!(verify_release(TEST_PUBLIC_KEY, "2.0.1", TEST_EXE, truncated).is_err());
+    }
 
     #[test]
     fn stable_ordering() {

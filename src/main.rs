@@ -72,12 +72,7 @@ fn main() -> anyhow::Result<()> {
     let rt = tokio::runtime::Builder::new_multi_thread().enable_all().build()?;
     let cfg = AppConfig::load();
     i18n::set_lang(i18n::Lang::from_code(&cfg.lang));
-    let start_light = match cfg.theme.as_str() {
-        "light" => true,
-        "system" => platform::system_prefers_light().unwrap_or(false),
-        _ => false,
-    };
-    ui::theme::set_light(start_light);
+    ui::theme::set_light(cfg.resolve_light());
     ui::theme::set_accent(&cfg.accent);
     let log = log_writer::LogWriter::new(AppConfig::log_path());
     let shared = shared::Shared::new(cfg.notify);

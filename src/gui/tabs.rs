@@ -82,12 +82,21 @@ fn chip(p: &egui::Painter, left_center: egui::Pos2, text: &str, color: Color32) 
     size.x
 }
 
+/// What a screen reader announces for a quest card: the card itself is painted, so it has no text of its own.
+fn quest_a11y_label(q: &QuestInfo) -> String {
+    let mut parts = vec![q.name.clone(), task_label(&q.task_type).to_string()];
+    parts.extend(q.reward.clone());
+    parts.extend(q.expires.as_deref().and_then(time_left).map(|(left, _)| left));
+    parts.join(", ")
+}
+
 fn quest_card(ui: &mut egui::Ui, q: &QuestInfo, selected: &mut HashSet<String>, accent: Color32) {
     let selectable = q.selectable();
     let h = 88.0;
     let (rect, resp) = ui.allocate_exact_size(vec2(ui.available_width(), h), if selectable { Sense::click() } else { Sense::hover() });
     let hv = ui.ctx().animate_bool_with_time(resp.id.with("hv"), selectable && resp.hovered(), 0.14);
     let is_sel = selected.contains(&q.id);
+    resp.widget_info(|| egui::WidgetInfo::selected(egui::WidgetType::Checkbox, selectable, is_sel, quest_a11y_label(q)));
     let partial = q.enrolled && q.done > 0.0 && !q.completed;
     let status = if q.completed { GREEN } else if !q.completable { faint() } else if partial { ACCENT_AMBER } else { accent };
 
@@ -111,7 +120,7 @@ fn quest_card(ui: &mut egui::Ui, q: &QuestInfo, selected: &mut HashSet<String>, 
     let mut cx = x0;
     cx += chip(p, pos2(cx, rect.top() + 43.0), task_label(&q.task_type), muted().gamma_multiply(dim)) + 6.0;
     if let Some(r) = &q.reward {
-        let r: String = if r.chars().count() > 24 { r.chars().take(23).collect::<String>() + "…" } else { r.clone() };
+        let r = shorten(r, 24);
         chip(p, pos2(cx, rect.top() + 43.0), &r, ACCENT_AMBER.gamma_multiply(dim));
     }
 
@@ -191,6 +200,7 @@ pub(super) fn queue_list(
 
     let mut started = None;
     let mut dropped = false;
+    let mut moved: Option<(usize, usize)> = None;
     for (slot, idx) in slots {
         let qid = queue[idx].clone();
         let id = ui.id().with(("queue_row", &qid));
@@ -202,7 +212,20 @@ pub(super) fn queue_list(
             ctx.animate_value_with_time(id.with("y"), slot_y, 0.15)
         };
         let rect = Rect::from_min_size(pos2(area.left(), y), vec2(w, h));
-        let resp = ui.interact(rect, id, Sense::drag());
+        let resp = ui.interact(rect, id, Sense::click_and_drag());
+        let row_name = list.iter().find(|q| q.id == qid).map(|q| q.name.as_str()).unwrap_or("?");
+        resp.widget_info(|| egui::WidgetInfo::labeled(egui::WidgetType::Button, true, tf("quest.queue_row", &[&(slot + 1).to_string(), &n.to_string(), row_name])));
+        if resp.has_focus() {
+            // Alt+↑/↓ belongs to this row; without the filter egui would also treat the arrows as focus navigation.
+            ui.memory_mut(|m| m.set_focus_lock_filter(id, egui::EventFilter { vertical_arrows: true, ..Default::default() }));
+        }
+        if resp.has_focus() && !is_drag {
+            if idx > 0 && ui.input_mut(|i| i.consume_key(egui::Modifiers::ALT, egui::Key::ArrowUp)) {
+                moved = Some((idx, idx - 1));
+            } else if idx + 1 < n && ui.input_mut(|i| i.consume_key(egui::Modifiers::ALT, egui::Key::ArrowDown)) {
+                moved = Some((idx, idx + 1));
+            }
+        }
         if resp.drag_started() {
             started = Some(idx);
         }
@@ -217,29 +240,45 @@ pub(super) fn queue_list(
 
         let lift = if is_drag { 1.0 } else if resp.hovered() { 0.4 } else { 0.0 };
         ui.painter().add(fx::panel_shape(rect, 12.0, card_bg(), lift));
-        if is_drag {
+        if is_drag || resp.has_focus() {
             ui.painter().rect_stroke(rect.shrink(0.5), rnd(12.0), st(1.5, accent));
         }
         for r in 0..3 {
             for c in 0..2 {
-                ui.painter().circle_filled(pos2(rect.left() + 14.0 + c as f32 * 5.0, rect.center().y - 6.0 + r as f32 * 6.0), 1.5, faint());
+                ui.painter().circle_filled(pos2(rect.left() + 10.0 + c as f32 * 5.0, rect.center().y - 6.0 + r as f32 * 6.0), 1.5, faint());
             }
         }
         let q = list.iter().find(|q| q.id == qid);
         let p = ui.painter();
-        p.circle_filled(pos2(rect.left() + 24.0, rect.center().y), 9.0, accent.gamma_multiply(0.22));
-        p.text(pos2(rect.left() + 24.0, rect.center().y), Align2::CENTER_CENTER, (slot + 1).to_string(), egui::FontId::new(11.5, bold()), accent);
-        let text_x = rect.left() + 48.0;
+        p.circle_filled(pos2(rect.left() + 32.0, rect.center().y), 9.0, accent.gamma_multiply(0.22));
+        p.text(pos2(rect.left() + 32.0, rect.center().y), Align2::CENTER_CENTER, (slot + 1).to_string(), egui::FontId::new(11.5, bold()), accent);
+        let text_x = rect.left() + 54.0;
+        let text_w = rect.right() - text_x - 84.0; // leaves room for the two move buttons
         if let Some(q) = q {
-            let g = ellipsize(p, &q.name, egui::FontId::new(13.5, bold()), heading(), rect.right() - text_x - 14.0);
+            let g = ellipsize(p, &q.name, egui::FontId::new(13.5, bold()), heading(), text_w);
             p.galley(pos2(text_x, rect.top() + 8.0), g, heading());
             let mut sub = task_label(&q.task_type).to_string();
             if let Some(r) = &q.reward {
                 sub.push_str(&format!("  ·  {}", r));
             }
-            let g = ellipsize(p, &sub, egui::FontId::new(11.5, egui::FontFamily::Proportional), muted(), rect.right() - text_x - 14.0);
+            let g = ellipsize(p, &sub, egui::FontId::new(11.5, egui::FontFamily::Proportional), muted(), text_w);
             p.galley(pos2(text_x, rect.top() + 26.0), g, muted());
         }
+        if !is_drag {
+            for (dx, icon, enabled, to, key) in [
+                (54.0, egui_phosphor::regular::CARET_UP, idx > 0, idx.saturating_sub(1), "quest.move_up"),
+                (22.0, egui_phosphor::regular::CARET_DOWN, idx + 1 < n, idx + 1, "quest.move_down"),
+            ] {
+                let button = Rect::from_center_size(pos2(rect.right() - dx, rect.center().y), vec2(28.0, 28.0));
+                if move_button(ui, button, id.with(key), icon, enabled, t(key)).clicked() {
+                    moved = Some((idx, to));
+                }
+            }
+        }
+    }
+    if let Some((from, to)) = moved {
+        let item = queue.remove(from);
+        queue.insert(to.min(queue.len()), item);
     }
     if let Some(i) = started {
         *drag = Some(i);
@@ -256,6 +295,17 @@ pub(super) fn queue_list(
     if drag.is_some() {
         ctx.request_repaint();
     }
+}
+
+/// Small icon button used by the queue rows; disabled buttons are drawn dim and ignore input.
+fn move_button(ui: &mut egui::Ui, rect: Rect, id: egui::Id, icon: &str, enabled: bool, label: &str) -> egui::Response {
+    let resp = ui.interact(rect, id, if enabled { Sense::click() } else { Sense::hover() });
+    resp.widget_info(|| egui::WidgetInfo::labeled(egui::WidgetType::Button, enabled, label));
+    let hv = ui.ctx().animate_bool_with_time(id.with("hv"), enabled && resp.hovered(), 0.1);
+    let color = if enabled { muted().lerp_to_gamma(heading(), hv) } else { faint().gamma_multiply(0.5) };
+    ui.painter().rect_filled(rect, rnd(8.0), hover_bg().gamma_multiply(hv));
+    ui.painter().text(rect.center(), Align2::CENTER_CENTER, icon, egui::FontId::new(16.0, egui::FontFamily::Proportional), color);
+    if enabled { resp.on_hover_cursor(egui::CursorIcon::PointingHand).on_hover_text(label) } else { resp }
 }
 
 fn draw_hype_emblem(ui: &mut egui::Ui, kind: &str, color: Color32, texture: Option<egui::TextureId>) {
@@ -313,6 +363,7 @@ fn draw_hype_emblem(ui: &mut egui::Ui, kind: &str, color: Color32, texture: Opti
     }
 }
 
+#[allow(clippy::too_many_arguments)] // one call site; bundling the paint parameters into a struct would only add noise
 fn hype_house_card(
     ui: &mut egui::Ui,
     key: &str,

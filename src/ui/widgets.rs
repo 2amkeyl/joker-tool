@@ -219,6 +219,7 @@ pub fn nav_item(ui: &mut Ui, tab: Tab, selected: bool, busy: bool, flag: NavFlag
     let size = Vec2::new(ui.available_width(), NAV_H);
     let (rect, resp) = ui.allocate_exact_size(size, Sense::click());
     let resp = resp.on_hover_cursor(egui::CursorIcon::PointingHand);
+    resp.widget_info(|| egui::WidgetInfo::selected(egui::WidgetType::SelectableLabel, true, selected, tab.label()));
     let body = rect.shrink2(Vec2::new(10.0, 0.0));
     let accent = tab.accent();
 
@@ -452,12 +453,13 @@ pub fn status_pill(ui: &mut Ui, text: &str, color: Color32) {
 pub fn account_chip(ui: &mut Ui, name: &str, tex: Option<TextureId>, accent: Color32, open: bool) -> Response {
     let (rect, resp) = ui.allocate_exact_size(Vec2::new(210.0, 44.0), Sense::click());
     let resp = resp.on_hover_cursor(egui::CursorIcon::PointingHand);
+    resp.widget_info(|| egui::WidgetInfo::labeled(egui::WidgetType::Button, true, name));
     let hv = ui.ctx().animate_bool_with_time(resp.id.with("hv"), resp.hovered() || open, 0.12);
     let p = ui.painter();
     p.rect_filled(rect, rnd(22.0), card_inner().lerp_to_gamma(hover_bg(), hv));
     p.rect_stroke(rect, rnd(22.0), st(1.0, border().lerp_to_gamma(accent, if open { 0.8 } else { 0.35 * hv })));
     paint_avatar(p, pos2(rect.left() + 24.0, rect.center().y), 32.0, tex, Some(name), accent);
-    let shown: String = if name.chars().count() > 14 { name.chars().take(13).collect::<String>() + "…" } else { name.to_string() };
+    let shown = shorten(name, 14);
     p.text(pos2(rect.left() + 48.0, rect.center().y - 8.0), Align2::LEFT_CENTER, shown, font_bold(13.5), heading());
     p.circle_filled(pos2(rect.left() + 52.0, rect.center().y + 9.0), 3.0, GREEN);
     p.text(pos2(rect.left() + 60.0, rect.center().y + 9.0), Align2::LEFT_CENTER, "Đã đăng nhập", font(11.0), GREEN);
@@ -469,6 +471,7 @@ pub fn account_chip(ui: &mut Ui, name: &str, tex: Option<TextureId>, accent: Col
 pub fn menu_row(ui: &mut Ui, icon: &str, label: &str, color: Color32) -> Response {
     let (rect, resp) = ui.allocate_exact_size(Vec2::new(ui.available_width(), 40.0), Sense::click());
     let resp = resp.on_hover_cursor(egui::CursorIcon::PointingHand);
+    resp.widget_info(|| egui::WidgetInfo::labeled(egui::WidgetType::Button, true, label));
     let hv = ui.ctx().animate_bool_with_time(resp.id.with("hv"), resp.hovered(), 0.1);
     let p = ui.painter();
     p.rect_filled(rect, rnd(10.0), color.gamma_multiply(0.14 * hv).lerp_to_gamma(hover_bg(), 0.0));
@@ -478,4 +481,47 @@ pub fn menu_row(ui: &mut Ui, icon: &str, label: &str, color: Color32) -> Respons
     p.text(pos2(rect.left() + 22.0, rect.center().y), Align2::CENTER_CENTER, icon, FontId::new(19.0, FontFamily::Proportional), color);
     p.text(pos2(rect.left() + 46.0, rect.center().y), Align2::LEFT_CENTER, label, font(14.0), if color == text_c() { text_c() } else { color });
     resp
+}
+
+/// Cuts `text` to at most `max` characters, ending with an ellipsis when something was removed.
+pub fn shorten(text: &str, max: usize) -> String {
+    if text.chars().count() <= max {
+        return text.to_string();
+    }
+    text.chars().take(max.saturating_sub(1)).collect::<String>() + "…"
+}
+
+/// Frame for floating panels (menus, the command palette, dialogs): card colours, border and a soft shadow.
+pub fn popup_frame(radius: f32, margin: f32) -> egui::Frame {
+    egui::Frame::default()
+        .fill(card_bg())
+        .stroke(st(1.0, border()))
+        .rounding(rnd(radius))
+        .inner_margin(mg(margin))
+        .shadow(egui::Shadow { offset: Vec2::new(0.0, 10.0), blur: 30.0, spread: 0.0, color: Color32::from_black_alpha(if is_light() { 50 } else { 130 }) })
+}
+
+#[cfg(test)]
+mod tests {
+    use super::shorten;
+
+    #[test]
+    fn leaves_short_text_alone() {
+        assert_eq!(shorten("abc", 3), "abc");
+        assert_eq!(shorten("", 5), "");
+    }
+
+    #[test]
+    fn cuts_to_the_limit_including_the_ellipsis() {
+        assert_eq!(shorten("abcdef", 4), "abc…");
+        assert_eq!(shorten("abcdef", 4).chars().count(), 4);
+        assert_eq!(shorten("abcdef", 1), "…");
+        assert_eq!(shorten("abcdef", 0), "…");
+    }
+
+    #[test]
+    fn counts_characters_not_bytes() {
+        assert_eq!(shorten("Cày Quest đặc biệt", 8), "Cày Que…");
+        assert_eq!(shorten("đặc", 3), "đặc");
+    }
 }

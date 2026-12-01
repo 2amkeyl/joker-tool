@@ -149,12 +149,7 @@ impl JokerApp {
 
         let accent = self.current_tab.accent();
         let area = egui::Area::new(Id::new("palette")).order(Order::Foreground).anchor(Align2::CENTER_TOP, vec2(0.0, 84.0)).show(ctx, |ui| {
-            egui::Frame::default()
-                .fill(card_bg())
-                .stroke(st(1.0, border()))
-                .rounding(rnd(16.0))
-                .inner_margin(mg(12.0))
-                .shadow(egui::Shadow { offset: Vec2::new(0.0, 10.0), blur: 30.0, spread: 0.0, color: Color32::from_black_alpha(130) })
+            popup_frame(16.0, 12.0)
                 .show(ui, |ui| {
                     ui.set_width(520.0);
                     let res = ui.add(
