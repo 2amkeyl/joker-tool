@@ -1,0 +1,21 @@
+{
+  "name": "Joker Tool",
+  "short_name": "Joker Tool",
+  "description": "Trình phát nhạc và tiện ích Discord cho Windows",
+  "start_url": "./",
+  "display": "browser",
+  "background_color": "#0b0707",
+  "theme_color": "#0b0707",
+  "icons": [
+    {
+      "src": "icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png"
+    },
+    {
+      "src": "icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png"
+    }
+  ]
+}

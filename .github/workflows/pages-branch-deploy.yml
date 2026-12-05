@@ -1,0 +1,29 @@
+name: Website
+
+on:
+  push:
+    branches: [main]
+    paths: ["site/**", "Cargo.toml", ".github/workflows/pages-branch-deploy.yml"]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v6
+      - name: Fill in version
+        run: |
+          version=$(grep -m1 '^version = ' Cargo.toml | cut -d'"' -f2)
+          find site -type f -name '*.html' -exec sed -i "s/__VERSION__/${version}/g" {} +
+      - uses: peaceiris/actions-gh-pages@v4
+        with:
+          github_token: ${{ secrets.GITHUB_TOKEN }}
+          publish_dir: site
+          force_orphan: true
