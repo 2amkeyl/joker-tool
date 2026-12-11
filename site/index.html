@@ -1,0 +1,425 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#0a1114">
+<meta name="color-scheme" content="dark">
+<title>Joker Tool — Nhạc, Discord và TFT trong một ứng dụng Windows</title>
+<meta name="description" content="Joker Tool: ứng dụng Windows mã nguồn mở gom trình phát YouTube Music với lời đồng bộ kèm phiên âm, công cụ Discord, đội hình TFT và phím tắt toàn cục.">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Joker Tool">
+<meta property="og:title" content="Joker Tool — một ứng dụng, mọi công cụ">
+<meta property="og:description" content="Nhạc, Discord và TFT trong một ứng dụng Windows gọn nhẹ. Mã nguồn mở.">
+<meta property="og:image" content="og.png">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="favicon.ico">
+<link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="manifest" href="site.webmanifest">
+<script type="application/ld+json">
+{"@context":"https://schema.org","@type":"SoftwareApplication","name":"Joker Tool","operatingSystem":"Windows 10, Windows 11","applicationCategory":"MultimediaApplication","softwareVersion":"__VERSION__","license":"https://www.gnu.org/licenses/gpl-3.0.html","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"},"downloadUrl":"https://github.com/2amkeyl/joker-tool/releases/latest/download/JokerTool-Setup.exe"}
+</script>
+<script>document.documentElement.className+=' js'</script>
+<style>
+:root{
+  color-scheme:dark;
+  font-family:Inter,"Segoe UI",system-ui,-apple-system,"Helvetica Neue",Arial,sans-serif;
+  --base:#0a1114;
+  --panel:rgba(255,255,255,.045);
+  --panel-2:rgba(255,255,255,.075);
+  --teal:#7fb8b0;
+  --violet:#9a82c8;
+  --text:#f2f6f5;
+  --muted:#b9c6c5;
+  --faint:#8a9a99;
+  --line:rgba(255,255,255,.1);
+  --ease:cubic-bezier(.2,.7,.2,1);
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth;-webkit-text-size-adjust:100%;text-size-adjust:100%;-webkit-tap-highlight-color:transparent}
+body{margin:0;background:var(--base);color:var(--text);line-height:1.55;overflow-x:hidden}
+img{max-width:100%}
+a{color:inherit}
+a:focus-visible,button:focus-visible{outline:2px solid var(--teal);outline-offset:3px;border-radius:8px}
+.wrap{width:min(1120px,100% - 40px);margin-inline:auto}
+
+/* ---------- Animated backdrop ---------- */
+.bg{position:fixed;inset:0;z-index:-2;overflow:hidden;pointer-events:none;background:
+  radial-gradient(70% 50% at 50% 0,rgba(47,93,99,.35),rgba(10,17,20,0) 70%),var(--base)}
+.bg .aurora{position:absolute;inset:-20%;filter:blur(60px);opacity:1}
+.bg .aurora i{position:absolute;border-radius:50%;will-change:transform}
+.bg .aurora i:nth-child(1){width:55vmax;height:55vmax;left:-10vmax;top:-18vmax;background:radial-gradient(closest-side,rgba(127,184,176,.6),rgba(127,184,176,0));animation:a1 16s ease-in-out infinite alternate}
+.bg .aurora i:nth-child(2){width:48vmax;height:48vmax;right:-14vmax;top:8vmax;background:radial-gradient(closest-side,rgba(154,130,200,.55),rgba(154,130,200,0));animation:a2 20s ease-in-out infinite alternate}
+.bg .aurora i:nth-child(3){width:42vmax;height:42vmax;left:22vmax;bottom:-22vmax;background:radial-gradient(closest-side,rgba(60,130,140,.65),rgba(60,130,140,0));animation:a3 24s ease-in-out infinite alternate}
+@keyframes a1{to{transform:translate3d(24vmax,16vmax,0) scale(1.25)}}
+@keyframes a2{to{transform:translate3d(-26vmax,14vmax,0) scale(1.2)}}
+@keyframes a3{to{transform:translate3d(-20vmax,-18vmax,0) scale(1.3)}}
+.bg .grid{position:absolute;inset:0;opacity:.5;background-image:
+  linear-gradient(rgba(255,255,255,.045) 1px,transparent 1px),
+  linear-gradient(90deg,rgba(255,255,255,.045) 1px,transparent 1px);
+  background-size:64px 64px;
+  -webkit-mask-image:radial-gradient(70% 60% at 50% 30%,#000,transparent 75%);mask-image:radial-gradient(70% 60% at 50% 30%,#000,transparent 75%);
+  animation:grid 14s linear infinite}
+@keyframes grid{to{background-position:64px 64px,64px 64px}}
+#dots{position:absolute;inset:0;width:100%;height:100%}
+
+/* ---------- Navigation ---------- */
+nav{position:sticky;top:0;z-index:20;transition:background .3s,border-color .3s,backdrop-filter .3s;border-bottom:1px solid transparent}
+nav.stuck{background:rgba(10,17,20,.72);-webkit-backdrop-filter:blur(14px) saturate(1.4);backdrop-filter:blur(14px) saturate(1.4);border-color:var(--line)}
+.nav{display:flex;align-items:center;justify-content:space-between;height:64px}
+.brand{display:flex;align-items:center;gap:10px;font-weight:700;letter-spacing:-.01em;text-decoration:none}
+.brand img{width:30px;height:30px;border-radius:8px}
+.links{display:flex;align-items:center;gap:6px}
+.links a{padding:8px 12px;border-radius:10px;color:var(--muted);font-size:14.5px;text-decoration:none;transition:color .2s,background .2s}
+.links a:hover{color:var(--text);background:var(--panel)}
+.links a.pill{margin-left:6px;background:#fff;color:#0a1114;font-weight:600}
+.links a.pill:hover{background:#e3f1ef}
+
+/* ---------- Buttons ---------- */
+.btn{position:relative;overflow:hidden;display:inline-flex;align-items:center;gap:10px;padding:14px 26px;border-radius:999px;font-weight:600;font-size:16px;text-decoration:none;background:#fff;color:#0a1114;border:1px solid transparent;transition:transform .2s var(--ease),box-shadow .25s,background .2s;touch-action:manipulation}
+.btn svg{width:18px;height:18px;flex:none}
+.btn.main{animation:glow 3.4s ease-in-out 1.4s infinite}
+.btn::after{content:"";position:absolute;top:0;bottom:0;left:-60%;width:40%;background:linear-gradient(100deg,rgba(255,255,255,0),rgba(127,184,176,.5),rgba(255,255,255,0));transform:skewX(-20deg);pointer-events:none}
+.btn.alt{background:var(--panel);color:var(--text);border-color:var(--line);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px)}
+.btn:active{transform:scale(.97)}
+@keyframes glow{0%,100%{box-shadow:0 0 0 0 rgba(127,184,176,0)}50%{box-shadow:0 0 0 9px rgba(127,184,176,.16)}}
+@media (hover:hover){
+  .btn:hover{transform:translateY(-2px);box-shadow:0 14px 34px -14px rgba(127,184,176,.7)}
+  .btn:hover::after{left:130%;transition:left .7s var(--ease)}
+  .btn.alt:hover{background:var(--panel-2)}
+}
+
+/* ---------- Hero ---------- */
+.hero{padding:72px 0 40px;text-align:center}
+.badge{display:inline-flex;align-items:center;gap:10px;padding:7px 14px;border-radius:999px;font-size:13.5px;color:var(--muted);background:var(--panel);border:1px solid var(--line);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px)}
+.badge b{color:var(--text);font-weight:600}
+.dot{position:relative;width:8px;height:8px;border-radius:50%;background:var(--teal)}
+.dot::after{content:"";position:absolute;inset:0;border-radius:50%;background:var(--teal);animation:ping 2.2s ease-out infinite}
+@keyframes ping{0%{transform:scale(1);opacity:.7}80%,100%{transform:scale(3.2);opacity:0}}
+h1{margin:22px auto 16px;max-width:15ch;font-size:clamp(40px,7.4vw,78px);line-height:1.04;letter-spacing:-.045em;text-wrap:balance}
+h1 em{font-style:normal;background:linear-gradient(100deg,var(--teal),#c7e8e2 30%,var(--violet) 60%,var(--teal));background-size:220% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;animation:sheen 7s linear infinite}
+@keyframes sheen{to{background-position:-220% 0}}
+.lead{margin:0 auto 30px;max-width:520px;color:var(--muted);font-size:clamp(16px,2.2vw,19px)}
+.cta{display:flex;flex-wrap:wrap;gap:12px;justify-content:center}
+.meta{margin:18px 0 0;color:var(--faint);font-size:14px}
+
+/* Screenshot in a window frame */
+.stage{position:relative;margin:56px auto 0;max-width:980px;perspective:1400px}
+.stage::before{content:"";position:absolute;inset:8% 6% -6%;background:radial-gradient(closest-side,rgba(127,184,176,.4),rgba(154,130,200,.18) 60%,transparent);filter:blur(50px);z-index:-1;animation:breathe 7s ease-in-out infinite}
+@keyframes breathe{50%{opacity:.55;transform:scale(1.06)}}
+.float{animation:float 9s ease-in-out infinite}
+@keyframes float{50%{transform:translate3d(0,-6px,0)}}
+.frame{border-radius:16px;overflow:hidden;border:1px solid var(--line);background:#0b1316;box-shadow:0 40px 90px -35px rgba(0,0,0,.85),0 0 0 1px rgba(127,184,176,.06);transition:transform .25s ease-out;will-change:transform}
+.bar{display:flex;gap:7px;align-items:center;height:34px;padding:0 14px;background:rgba(255,255,255,.04);border-bottom:1px solid var(--line)}
+.bar i{width:11px;height:11px;border-radius:50%;background:rgba(255,255,255,.16)}
+.frame img{display:block;width:100%;height:auto}
+.chips{display:flex;flex-wrap:wrap;justify-content:center;gap:12px;margin-top:26px}
+.chip{display:inline-flex;align-items:center;gap:8px;padding:9px 16px;border-radius:999px;font-size:14px;font-weight:600;background:var(--panel);border:1px solid var(--line);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);animation:chip 4.8s ease-in-out infinite}
+.chip:nth-child(2){animation-delay:-1.6s}.chip:nth-child(3){animation-delay:-3.2s}
+.chip svg{width:16px;height:16px;color:var(--teal)}
+@keyframes chip{0%,100%{border-color:var(--line);box-shadow:0 0 0 0 rgba(127,184,176,0)}50%{border-color:rgba(127,184,176,.5);box-shadow:0 0 22px -6px rgba(127,184,176,.55)}}
+
+.shot{margin:0}
+.shot figcaption{display:flex;flex-wrap:wrap;gap:4px 12px;align-items:baseline;justify-content:center;margin-top:14px;text-align:center}
+.shot figcaption b{font-size:17px;letter-spacing:-.01em}
+.shot figcaption span{color:var(--muted);font-size:14.5px}
+#giao-dien>.shot{max-width:980px;margin-inline:auto}
+#giao-dien .stage{margin-top:0}
+#giao-dien .shot figcaption{margin-top:22px}
+.shots{display:grid;grid-template-columns:repeat(2,1fr);gap:24px;margin-top:40px}
+/* ---------- Sections ---------- */
+section{padding:88px 0 0}
+.eyebrow{font-size:13px;font-weight:600;letter-spacing:.16em;text-transform:uppercase;color:var(--teal)}
+h2{margin:10px 0 12px;font-size:clamp(28px,4.4vw,44px);letter-spacing:-.035em;line-height:1.1;text-wrap:balance}
+.sub{margin:0;max-width:520px;color:var(--muted);font-size:17px}
+.head{margin-bottom:36px}
+.head.center{text-align:center}
+.head.center .sub{margin-inline:auto}
+
+.grid4{display:grid;grid-template-columns:repeat(4,1fr);gap:16px}
+.card{position:relative;overflow:hidden;padding:26px 22px 24px;border-radius:20px;background:var(--panel);border:1px solid var(--line);transition:transform .35s var(--ease),border-color .3s,background .3s}
+.card::before{content:"";position:absolute;inset:0;background:radial-gradient(260px circle at var(--mx,50%) var(--my,0%),rgba(127,184,176,.18),transparent 70%);opacity:0;transition:opacity .3s;pointer-events:none}
+.card .ico{display:grid;place-items:center;width:44px;height:44px;margin-bottom:18px;border-radius:12px;color:#06100f;background:linear-gradient(135deg,var(--teal),#b6e1da)}
+.card:nth-child(2) .ico{background:linear-gradient(135deg,#8fa0e0,#c0b0ee)}
+.card:nth-child(3) .ico{background:linear-gradient(135deg,#e3a36a,#f2cf93)}
+.card:nth-child(4) .ico{background:linear-gradient(135deg,#7bc89a,#bfe8c9)}
+.ico svg{width:22px;height:22px}
+.card h3{margin:0 0 8px;font-size:19px;letter-spacing:-.02em}
+.card p{margin:0;color:var(--muted);font-size:15px}
+@media (hover:hover){
+  .card:hover{transform:translateY(-5px);border-color:rgba(127,184,176,.35);background:var(--panel-2)}
+  .card:hover::before{opacity:1}
+}
+
+.facts{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin-top:16px}
+.fact{padding:22px 24px;border-radius:20px;background:linear-gradient(180deg,var(--panel-2),var(--panel));border:1px solid var(--line)}
+.fact b{display:block;font-size:22px;letter-spacing:-.02em}
+.fact span{color:var(--muted);font-size:15px}
+
+.get{position:relative;overflow:hidden;margin-top:0;padding:56px 28px;border-radius:28px;text-align:center;border:1px solid var(--line);background:
+  radial-gradient(60% 120% at 50% 0,rgba(127,184,176,.2),transparent 70%),
+  radial-gradient(50% 100% at 100% 100%,rgba(154,130,200,.18),transparent 70%),var(--panel)}
+.get h2{margin-top:0}
+.get .sub{margin:0 auto 26px}
+
+footer{padding:56px 0 40px;color:var(--faint);font-size:14px}
+.foot{display:flex;flex-wrap:wrap;gap:12px 24px;align-items:center;justify-content:space-between;padding-top:26px;border-top:1px solid var(--line)}
+.foot nav{position:static;background:none;border:0;display:flex;gap:18px}
+.foot a{text-decoration:none;transition:color .2s}
+.foot a:hover{color:var(--text)}
+
+/* ---------- Motion on scroll (only when JS runs, so the page never hides) ---------- */
+.js .rv{opacity:0;transform:translate3d(0,26px,0);transition:opacity .8s var(--ease),transform .8s var(--ease);transition-delay:calc(var(--d,0) * 90ms)}
+.js .rv.in{opacity:1;transform:none}
+.intro{animation:rise .9s var(--ease) both;animation-delay:calc(var(--i,0) * 90ms + 60ms)}
+@keyframes rise{from{opacity:0;transform:translate3d(0,24px,0)}to{opacity:1;transform:none}}
+
+@media (max-width:980px){
+  .grid4{grid-template-columns:repeat(2,1fr)}
+}
+@media (max-width:640px){
+  .links a:not(.pill){display:none}
+  .hero{padding-top:44px}
+  .grid4,.facts,.shots{grid-template-columns:1fr}
+  .cta{flex-direction:column;align-items:stretch}
+  .btn{justify-content:center}
+  section{padding-top:64px}
+  .get{padding:40px 20px}
+}
+
+</style>
+</head>
+<body>
+<div class="bg" aria-hidden="true">
+  <div class="aurora"><i></i><i></i><i></i></div>
+  <div class="grid"></div>
+  <canvas id="dots"></canvas>
+</div>
+
+<nav id="nav">
+  <div class="wrap nav">
+    <a class="brand" href="#top"><img src="icon-192.png" alt="" width="30" height="30">Joker Tool</a>
+    <div class="links">
+      <a href="#tinh-nang">Tính năng</a>
+      <a href="#giao-dien">Giao diện</a>
+      <a href="https://github.com/2amkeyl/joker-tool">GitHub</a>
+      <a class="pill" href="#tai-ve">Tải về</a>
+    </div>
+  </div>
+</nav>
+
+<main id="top">
+<header class="hero wrap">
+  <div class="badge intro" style="--i:0"><span class="dot"></span><span><b>Phiên bản __VERSION__</b> · Mã nguồn mở</span></div>
+  <h1 class="intro" style="--i:1">Một ứng dụng. <em>Mọi công cụ.</em></h1>
+  <p class="lead intro" style="--i:2">Nhạc, Discord và TFT trong một ứng dụng Windows gọn nhẹ.</p>
+  <div class="cta intro" style="--i:3">
+    <a class="btn main" href="https://github.com/2amkeyl/joker-tool/releases/latest/download/JokerTool-Setup.exe">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v11m0 0l-4.5-4.5M12 15l4.5-4.5M5 19h14"/></svg>
+      Tải bản cài đặt
+    </a>
+    <a class="btn alt" href="https://github.com/2amkeyl/joker-tool">Xem mã nguồn</a>
+  </div>
+  <p class="meta intro" style="--i:4">Windows 10/11 · Miễn phí · GPL-3.0</p>
+
+  <div class="chips intro" style="--i:6">
+    <span class="chip"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></svg>Lời đồng bộ</span>
+    <span class="chip"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 01-2 2H7l-4 4V5a2 2 0 012-2h14a2 2 0 012 2z"/></svg>Công cụ Discord</span>
+    <span class="chip"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2l3 6.5 7 .9-5 4.9 1.3 7-6.3-3.4L5.7 21.3 7 14.3 2 9.4l7-.9z"/></svg>TFT Comps</span>
+  </div>
+</header>
+
+<section id="tinh-nang" class="wrap">
+  <div class="head center rv">
+    <div class="eyebrow">Tính năng</div>
+    <h2>Gọn trong một cửa sổ</h2>
+    <p class="sub">Những thứ bạn dùng hằng ngày, không cần mở thêm ứng dụng nào khác.</p>
+  </div>
+  <div class="grid4">
+    <article class="card rv" style="--d:0">
+      <div class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></svg></div>
+      <h3>Trình phát nhạc</h3>
+      <p>YouTube Music với lời đồng bộ kèm phiên âm và crossfade mượt.</p>
+    </article>
+    <article class="card rv" style="--d:1">
+      <div class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 01-2 2H7l-4 4V5a2 2 0 012-2h14a2 2 0 012 2z"/></svg></div>
+      <h3>Công cụ Discord</h3>
+      <p>Nhiệm vụ, huy hiệu và HypeSquad cho tài khoản của bạn.</p>
+    </article>
+    <article class="card rv" style="--d:2">
+      <div class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2l3 6.5 7 .9-5 4.9 1.3 7-6.3-3.4L5.7 21.3 7 14.3 2 9.4l7-.9z"/></svg></div>
+      <h3>Đội hình TFT</h3>
+      <p>Xem đội hình theo tier và sao chép mã Team Planner để dán vào game.</p>
+    </article>
+    <article class="card rv" style="--d:3">
+      <div class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="6" width="20" height="12" rx="2"/><path d="M6 10h.01M10 10h.01M14 10h.01M18 10h.01M7 14h10"/></svg></div>
+      <h3>Phím tắt &amp; khay</h3>
+      <p>Phím tắt toàn cục, Discord Rich Presence và thu nhỏ xuống khay hệ thống.</p>
+    </article>
+  </div>
+  <div class="facts">
+    <div class="fact rv" style="--d:0"><b>Rust native</b><span>Khởi động nhanh, ít tốn tài nguyên.</span></div>
+    <div class="fact rv" style="--d:1"><b>Mã nguồn mở</b><span>Giấy phép GPL-3.0, xem và đóng góp trên GitHub.</span></div>
+    <div class="fact rv" style="--d:2"><b>Windows 10/11</b><span>Một bản cài đặt, dùng ngay.</span></div>
+  </div>
+</section>
+
+<section id="giao-dien" class="wrap">
+  <div class="head center rv">
+    <div class="eyebrow">Giao diện</div>
+    <h2>Mỗi công cụ một trang riêng</h2>
+    <p class="sub">Trình phát, Quest và TFT cùng một giao diện, đổi màu theo ảnh bìa bài hát.</p>
+  </div>
+  <figure class="shot rv">
+    <div class="stage">
+      <div class="float">
+        <div class="frame" id="shot">
+          <div class="bar"><i></i><i></i><i></i></div>
+          <img src="preview.webp" alt="Trình phát nhạc của Joker Tool với lời bài hát" width="1280" height="720" loading="lazy" decoding="async">
+        </div>
+      </div>
+    </div>
+    <figcaption><b>Trình phát nhạc</b><span>Lời đồng bộ kèm phiên âm, nền đổi màu theo ảnh bìa.</span></figcaption>
+  </figure>
+  <div class="shots">
+    <figure class="shot rv" style="--d:0">
+      <div class="frame">
+        <div class="bar"><i></i><i></i><i></i></div>
+        <img src="quest.svg" alt="Hình minh hoạ trang Cày Quest: danh sách quest với thanh tiến độ" width="1280" height="720" loading="lazy" decoding="async">
+      </div>
+      <figcaption><b>Cày Quest</b><span>Tải danh sách, chọn quest rồi chạy và theo dõi tiến độ. Hình minh hoạ.</span></figcaption>
+    </figure>
+    <figure class="shot rv" style="--d:1">
+      <div class="frame">
+        <div class="bar"><i></i><i></i><i></i></div>
+        <img src="tft.svg" alt="Hình minh hoạ trang TFT Comps: đội hình theo tier, tướng 3 sao và nút sao chép mã" width="1280" height="720" loading="lazy" decoding="async">
+      </div>
+      <figcaption><b>TFT Comps</b><span>Đội hình theo tier, tướng cần lên 3 sao và mã Team Planner. Hình minh hoạ.</span></figcaption>
+    </figure>
+  </div>
+</section>
+
+<section id="tai-ve" class="wrap">
+  <div class="get rv">
+    <div class="eyebrow">Bắt đầu</div>
+    <h2>Dùng thử Joker Tool</h2>
+    <p class="sub">Tải bản cài đặt mới nhất, miễn phí.</p>
+    <div class="cta">
+      <a class="btn main" href="https://github.com/2amkeyl/joker-tool/releases/latest/download/JokerTool-Setup.exe">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v11m0 0l-4.5-4.5M12 15l4.5-4.5M5 19h14"/></svg>
+        Tải cho Windows
+      </a>
+      <a class="btn alt" href="https://github.com/2amkeyl/joker-tool/releases">Tất cả phiên bản</a>
+    </div>
+    <p class="meta">Phiên bản __VERSION__ · Windows 10/11</p>
+  </div>
+</section>
+</main>
+
+<footer class="wrap">
+  <div class="foot">
+    <span>© Joker Tool · GPL-3.0</span>
+    <nav aria-label="Liên kết">
+      <a href="https://github.com/2amkeyl/joker-tool">GitHub</a>
+      <a href="https://github.com/2amkeyl/joker-tool/releases">Phát hành</a>
+      <a href="https://github.com/2amkeyl/joker-tool/issues">Báo lỗi</a>
+    </nav>
+  </div>
+</footer>
+
+<script>
+(function () {
+    var fine = window.matchMedia && matchMedia('(hover:hover) and (pointer:fine)').matches;
+
+  // Sticky nav gets a glass background once the page scrolls.
+  var nav = document.getElementById('nav');
+  function onScroll() { nav.classList.toggle('stuck', window.scrollY > 8); }
+  onScroll();
+  addEventListener('scroll', onScroll, { passive: true });
+
+  // Reveal on scroll.
+  var items = document.querySelectorAll('.rv');
+  if ('IntersectionObserver' in window) {
+    var io = new IntersectionObserver(function (entries) {
+      entries.forEach(function (e) {
+        if (e.isIntersecting) { e.target.classList.add('in'); io.unobserve(e.target); }
+      });
+    }, { threshold: 0.12, rootMargin: '0px 0px -40px 0px' });
+    items.forEach(function (el) { io.observe(el); });
+  } else {
+    items.forEach(function (el) { el.classList.add('in'); });
+  }
+
+  // Pointer effects (desktop only): card spotlight and screenshot tilt.
+  if (fine) {
+    document.querySelectorAll('.card').forEach(function (card) {
+      card.addEventListener('pointermove', function (e) {
+        var r = card.getBoundingClientRect();
+        card.style.setProperty('--mx', (e.clientX - r.left) + 'px');
+        card.style.setProperty('--my', (e.clientY - r.top) + 'px');
+      }, { passive: true });
+    });
+    {
+      var stage = document.querySelector('.stage'), shot = document.getElementById('shot');
+      var raf = 0, rx = 0, ry = 0;
+      var paint = function () { raf = 0; shot.style.transform = 'rotateX(' + rx.toFixed(2) + 'deg) rotateY(' + ry.toFixed(2) + 'deg)'; };
+      var queue = function () { if (!raf) raf = requestAnimationFrame(paint); };
+      stage.addEventListener('pointermove', function (e) {
+        var r = stage.getBoundingClientRect();
+        ry = ((e.clientX - r.left) / r.width - 0.5) * 7;
+        rx = -((e.clientY - r.top) / r.height - 0.5) * 5;
+        queue();
+      }, { passive: true });
+      stage.addEventListener('pointerleave', function () { rx = 0; ry = 0; queue(); });
+    }
+  }
+
+  // Drifting constellation behind the page. Pauses when the tab is hidden.
+  var canvas = document.getElementById('dots');
+  var ctx = canvas.getContext && canvas.getContext('2d');
+  if (!ctx) return;
+  var w = 0, h = 0, dpr = 1, pts = [], speed = 1, running = true;
+  function size() {
+    dpr = Math.min(window.devicePixelRatio || 1, 2);
+    w = canvas.clientWidth; h = canvas.clientHeight;
+    canvas.width = w * dpr; canvas.height = h * dpr;
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    var n = Math.max(24, Math.min(70, Math.round(w * h / 26000)));
+    pts = [];
+    for (var i = 0; i < n; i++) {
+      pts.push({ x: Math.random() * w, y: Math.random() * h, vx: (Math.random() - .5) * .22, vy: (Math.random() - .5) * .22, r: Math.random() * 1.4 + .6 });
+    }
+  }
+  function frame() {
+    if (!running) return;
+    ctx.clearRect(0, 0, w, h);
+    for (var i = 0; i < pts.length; i++) {
+      var p = pts[i];
+      p.x += p.vx * speed; p.y += p.vy * speed;
+      if (p.x < -10) p.x = w + 10; else if (p.x > w + 10) p.x = -10;
+      if (p.y < -10) p.y = h + 10; else if (p.y > h + 10) p.y = -10;
+      ctx.fillStyle = 'rgba(190,230,224,.55)';
+      ctx.beginPath(); ctx.arc(p.x, p.y, p.r, 0, 6.2832); ctx.fill();
+      for (var j = i + 1; j < pts.length; j++) {
+        var q = pts[j], dx = p.x - q.x, dy = p.y - q.y, d = dx * dx + dy * dy;
+        if (d < 15000) {
+          ctx.strokeStyle = 'rgba(127,184,176,' + (0.16 * (1 - d / 15000)).toFixed(3) + ')';
+          ctx.lineWidth = 1;
+          ctx.beginPath(); ctx.moveTo(p.x, p.y); ctx.lineTo(q.x, q.y); ctx.stroke();
+        }
+      }
+    }
+    requestAnimationFrame(frame);
+  }
+  size();
+  var t; addEventListener('resize', function () { clearTimeout(t); t = setTimeout(size, 150); });
+  document.addEventListener('visibilitychange', function () {
+    running = !document.hidden;
+    if (running) requestAnimationFrame(frame);
+  });
+  requestAnimationFrame(frame);
+})();
+</script>
+</body>
+</html>

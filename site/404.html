@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#0d1417">
+<title>Không tìm thấy trang · Joker Tool</title>
+<meta name="robots" content="noindex">
+<link rel="icon" href="favicon.ico">
+<style>
+:root{
+  color-scheme:dark;
+  font-family:Inter,"Segoe UI",system-ui,-apple-system,"Helvetica Neue",Arial,sans-serif;
+  --base:#0d1417;--slate:#22394a;--teal:#2f5d63;--green:#2f5443;--mauve:#4a3d5a;
+  --accent:#7fb8b0;--text:#f1f5f4;--muted:#c3cfce;--ease:cubic-bezier(.2,.7,.2,1)
+}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%;text-size-adjust:100%;-webkit-tap-highlight-color:transparent}
+body{margin:0;min-height:100vh;min-height:100dvh;display:grid;place-items:center;padding:24px;padding:max(24px,env(safe-area-inset-top)) max(24px,env(safe-area-inset-right)) max(24px,env(safe-area-inset-bottom)) max(24px,env(safe-area-inset-left));text-align:center;color:var(--text);background:var(--base);-webkit-font-smoothing:antialiased;overflow-x:hidden}
+body::before{content:"";position:fixed;top:0;left:0;width:200%;height:100%;z-index:-3;background:linear-gradient(90deg,var(--slate) 0,var(--teal) 12.5%,var(--green) 25%,var(--mauve) 37.5%,var(--slate) 50%,var(--teal) 62.5%,var(--green) 75%,var(--mauve) 87.5%,var(--slate) 100%);animation:band 48s linear infinite;will-change:transform}
+body::after{content:"";position:fixed;top:0;right:0;bottom:0;left:0;z-index:-1;background:radial-gradient(80% 65% at 50% 35%,rgba(13,20,23,0) 0,rgba(13,20,23,.4) 100%),linear-gradient(180deg,rgba(13,20,23,0),rgba(13,20,23,.5))}
+@keyframes band{to{transform:translate3d(-50%,0,0)}}
+.orbs{position:fixed;top:0;right:0;bottom:0;left:0;z-index:-2;overflow:hidden;pointer-events:none}
+.orbs i{position:absolute;border-radius:50%;will-change:transform;opacity:.5}
+.orbs i:nth-child(1){width:46vmax;height:46vmax;left:-14vmax;top:-12vmax;background:radial-gradient(closest-side,rgba(127,184,176,.28),rgba(127,184,176,0));animation:drift1 26s ease-in-out infinite alternate}
+.orbs i:nth-child(2){width:40vmax;height:40vmax;right:-12vmax;bottom:-14vmax;background:radial-gradient(closest-side,rgba(138,112,176,.30),rgba(138,112,176,0));animation:drift2 32s ease-in-out infinite alternate}
+@keyframes drift1{to{transform:translate3d(10vmax,8vmax,0) scale(1.15)}}
+@keyframes drift2{to{transform:translate3d(-9vmax,-7vmax,0) scale(1.1)}}
+.reveal{animation:rise .8s var(--ease) both;animation-delay:calc(var(--i,0) * 90ms + 60ms)}
+@keyframes rise{from{opacity:0;transform:translate3d(0,22px,0)}to{opacity:1;transform:none}}
+img{width:72px;height:72px;border-radius:18px;margin:0 auto 22px;display:block;animation:bob 6s ease-in-out infinite}
+@keyframes bob{50%{transform:translate3d(0,-5px,0)}}
+.code{font-size:14px;font-weight:600;letter-spacing:.16em;color:var(--accent)}
+h1{font-size:clamp(36px,7vw,60px);letter-spacing:-.04em;line-height:1.1;margin:10px 0 12px;text-wrap:balance}
+p{color:var(--muted);margin:0 0 30px;font-size:17px}
+a{position:relative;overflow:hidden;display:inline-block;padding:14px 26px;border-radius:999px;background:#fff;color:#0d1417;font-weight:600;text-decoration:none;transition:background .2s,transform .2s var(--ease),box-shadow .2s;touch-action:manipulation}
+a:active{transform:scale(.97)}
+a:focus-visible{outline:2px solid var(--accent);outline-offset:3px}
+@media (hover:hover){a:hover{background:#e3f1ef;transform:translateY(-2px);box-shadow:0 12px 28px -12px rgba(127,184,176,.6)}}
+</style>
+</head>
+<body>
+<div class="orbs" aria-hidden="true"><i></i><i></i></div>
+<main>
+<img class="reveal" style="--i:0" src="icon-192.png" alt="" width="72" height="72">
+<div class="code reveal" style="--i:1">LỖI 404</div>
+<h1 class="reveal" style="--i:2">Không tìm thấy trang này</h1>
+<p class="reveal" style="--i:3">Đường dẫn bạn mở không tồn tại hoặc đã được chuyển đi.</p>
+<div class="reveal" style="--i:4"><a href="./">Về trang Joker Tool</a></div>
+</main>
+</body>
+</html>

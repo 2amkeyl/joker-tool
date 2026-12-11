@@ -1,0 +1,67 @@
+name: Pages
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  build:
+    name: Build site
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: read
+      pages: write
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - uses: actions/checkout@v6
+
+      - name: Set version
+        run: |
+          version=$(grep -m1 '^version = ' Cargo.toml | cut -d'"' -f2)
+          if [[ ! "$version" =~ ^[0-9]+\.[0-9]+\.[0-9]+([-+][0-9A-Za-z.-]+)?$ ]]; then
+            echo "::error file=Cargo.toml::Invalid or missing version: '${version}'"
+            exit 1
+          fi
+          find site -type f -name '*.html' -exec sed -i "s/__VERSION__/${version}/g" {} +
+          echo "Site version: ${version}" >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Validate site
+        run: |
+          for file in index.html 404.html quest.svg tft.svg; do
+            [[ -f "site/${file}" ]] || { echo "::error::site/${file} is missing"; exit 1; }
+          done
+          if grep -rn '__VERSION__' site; then
+            echo "::error::Unreplaced __VERSION__ placeholder"
+            exit 1
+          fi
+
+      - uses: actions/configure-pages@v5
+      - uses: actions/upload-pages-artifact@v4
+        with:
+          path: site
+
+  deploy:
+    name: Deploy
+    needs: build
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v4

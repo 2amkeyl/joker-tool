@@ -1,0 +1,22 @@
+{
+  "name": "Joker Tool",
+  "short_name": "Joker Tool",
+  "description": "Ứng dụng tất cả trong một cho Windows: trình phát nhạc, công cụ Discord và đội hình TFT",
+  "start_url": "./",
+  "display": "browser",
+  "background_color": "#0a1114",
+  "theme_color": "#0a1114",
+  "icons": [
+    {
+      "src": "icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png"
+    },
+    {
+      "src": "icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png"
+    }
+  ],
+  "lang": "vi"
+}

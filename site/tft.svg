@@ -1,0 +1,82 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 720" width="1280" height="720" font-family="Inter,'Segoe UI',system-ui,sans-serif">
+<defs>
+<linearGradient id="bg" x1="0" y1="1" x2="1" y2="0"><stop offset="0" stop-color="#0d0507"/><stop offset=".55" stop-color="#2a0509"/><stop offset="1" stop-color="#7a0612"/></linearGradient>
+<linearGradient id="bar" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#ff3048"/><stop offset="1" stop-color="#ff7a5c"/></linearGradient>
+</defs>
+<rect width="1280" height="720" fill="url(#bg)"/>
+<rect x="0" y="0" width="236" height="650" fill="#000" fill-opacity=".28"/>
+<rect x="22" y="16" width="26" height="26" rx="7" fill="#ff3048"/><text x="35" y="35" font-size="16" font-weight="800" fill="#fff" text-anchor="middle">J</text><image visibility="hidden" x="22" y="16" width="26" height="26" href="icon-192.png"/>
+<text x="60" y="36" font-size="16" font-weight="700" fill="#fff">Joker Tool</text>
+<circle cx="38" cy="69" r="7" fill="none" stroke="#fff" stroke-opacity="0.6" stroke-width="2"/>
+<text x="60" y="74" font-size="14.5" font-weight="500" fill="#fff" fill-opacity="0.72">Trang chủ</text>
+<circle cx="38" cy="109" r="7" fill="none" stroke="#fff" stroke-opacity="0.6" stroke-width="2"/>
+<text x="60" y="114" font-size="14.5" font-weight="500" fill="#fff" fill-opacity="0.72">Khám phá</text>
+<circle cx="38" cy="149" r="7" fill="none" stroke="#fff" stroke-opacity="0.6" stroke-width="2"/>
+<text x="60" y="154" font-size="14.5" font-weight="500" fill="#fff" fill-opacity="0.72">Thư viện</text>
+<rect x="20" y="190" width="196" height="1" fill="#fff" fill-opacity=".12"/>
+<circle cx="38" cy="219" r="7" fill="none" stroke="#fff" stroke-opacity="0.6" stroke-width="2"/>
+<text x="60" y="224" font-size="14.5" font-weight="500" fill="#fff" fill-opacity="0.72">Công cụ Discord</text>
+<rect x="12" y="240" width="212" height="38" rx="10" fill="#fff" fill-opacity=".12"/>
+<circle cx="38" cy="259" r="7" fill="none" stroke="#fff" stroke-opacity="0.95" stroke-width="2"/>
+<text x="60" y="264" font-size="14.5" font-weight="600" fill="#fff" fill-opacity="1">TFT Comps</text>
+<text x="22" y="330" font-size="11" font-weight="700" letter-spacing="1" fill="#fff" fill-opacity=".45">DANH SÁCH PHÁT</text>
+<rect x="0" y="650" width="1280" height="70" fill="#000" fill-opacity=".35"/><rect x="0" y="650" width="1280" height="2" fill="#fff" fill-opacity=".15"/><rect x="0" y="650" width="210" height="2" fill="#fff"/>
+<circle cx="640" cy="685" r="21" fill="#fff"/><path d="M633 675l17 10-17 10z" fill="#0d0507"/>
+<rect x="552" y="678" width="16" height="14" rx="3" fill="none" stroke="#fff" stroke-opacity=".7" stroke-width="2"/>
+<rect x="582" y="678" width="16" height="14" rx="3" fill="none" stroke="#fff" stroke-opacity=".7" stroke-width="2"/>
+<rect x="682" y="678" width="16" height="14" rx="3" fill="none" stroke="#fff" stroke-opacity=".7" stroke-width="2"/>
+<rect x="712" y="678" width="16" height="14" rx="3" fill="none" stroke="#fff" stroke-opacity=".7" stroke-width="2"/>
+<rect x="1120" y="684" width="90" height="3" rx="2" fill="#fff" fill-opacity=".3"/><rect x="1120" y="684" width="55" height="3" rx="2" fill="#fff"/>
+<text x="276" y="74" font-size="30" font-weight="800" fill="#fff">TFT Comps</text>
+<text x="276" y="102" font-size="14.5" fill="#fff" fill-opacity=".7">TFT Academy · Set 19</text>
+<rect x="276" y="124" width="420" height="40" rx="20.0" fill="#fff" fill-opacity="0.09"/>
+<circle cx="300" cy="144" r="6" fill="none" stroke="#fff" stroke-opacity=".6" stroke-width="2"/><text x="318" y="149" font-size="14" fill="#fff" fill-opacity=".5">Tìm theo tên tướng…</text>
+<rect x="712" y="124" width="100" height="40" rx="20.0" fill="#fff" fill-opacity="0.12"/><text x="762.0" y="148.86" font-size="13.5" font-weight="600" fill="#fff" text-anchor="middle">Yêu thích</text>
+<rect x="824" y="124" width="90" height="40" rx="20.0" fill="#fff" fill-opacity="0.12"/><text x="869.0" y="148.86" font-size="13.5" font-weight="600" fill="#fff" text-anchor="middle">Tải lại</text>
+<rect x="276" y="190" width="924" height="136" rx="18" fill="#fff" fill-opacity=".07"/>
+<rect x="296" y="204" width="40" height="40" rx="11" fill="#ff3048"/><text x="316" y="232" font-size="21" font-weight="800" fill="#0d0507" text-anchor="middle">S</text>
+<text x="358" y="230" font-size="18" font-weight="700" fill="#fff">Đội hình chủ lực</text>
+<rect x="620" y="212" width="72" height="26" rx="13.0" fill="#7bd6a0" fill-opacity="0.18"/><text x="656.0" y="229.32" font-size="12" font-weight="700" fill="#7bd6a0" text-anchor="middle">Dễ</text>
+<rect x="1040" y="208" width="140" height="32" rx="16.0" fill="#fff" fill-opacity="0.12"/><text x="1110.0" y="228.5" font-size="12.5" font-weight="600" fill="#fff" text-anchor="middle">★ Đã yêu thích</text>
+<rect x="1040" y="248" width="140" height="32" rx="16.0" fill="#fff" fill-opacity="0.12"/><text x="1110.0" y="268.5" font-size="12.5" font-weight="600" fill="#fff" text-anchor="middle">Sao chép mã</text>
+<circle cx="326" cy="290" r="26" fill="#c0394d"/><text x="326" y="297" font-size="19" font-weight="800" fill="#fff" text-anchor="middle">A</text>
+<rect x="302" y="250" width="48" height="16" rx="8" fill="#000" fill-opacity=".6"/><polygon points="312.0,252.8 313.3,256.2 316.9,256.4 314.1,258.7 315.1,262.2 312.0,260.2 308.9,262.2 309.9,258.7 307.1,256.4 310.7,256.2" fill="#ffcd40"/><polygon points="326.0,252.8 327.3,256.2 330.9,256.4 328.1,258.7 329.1,262.2 326.0,260.2 322.9,262.2 323.9,258.7 321.1,256.4 324.7,256.2" fill="#ffcd40"/><polygon points="340.0,252.8 341.3,256.2 344.9,256.4 342.1,258.7 343.1,262.2 340.0,260.2 336.9,262.2 337.9,258.7 335.1,256.4 338.7,256.2" fill="#ffcd40"/>
+<circle cx="410" cy="290" r="26" fill="#d9792f"/><text x="410" y="297" font-size="19" font-weight="800" fill="#fff" text-anchor="middle">B</text>
+<rect x="386" y="250" width="48" height="16" rx="8" fill="#000" fill-opacity=".6"/><polygon points="396.0,252.8 397.3,256.2 400.9,256.4 398.1,258.7 399.1,262.2 396.0,260.2 392.9,262.2 393.9,258.7 391.1,256.4 394.7,256.2" fill="#ffcd40"/><polygon points="410.0,252.8 411.3,256.2 414.9,256.4 412.1,258.7 413.1,262.2 410.0,260.2 406.9,262.2 407.9,258.7 405.1,256.4 408.7,256.2" fill="#ffcd40"/><polygon points="424.0,252.8 425.3,256.2 428.9,256.4 426.1,258.7 427.1,262.2 424.0,260.2 420.9,262.2 421.9,258.7 419.1,256.4 422.7,256.2" fill="#ffcd40"/>
+<circle cx="494" cy="290" r="26" fill="#4aa3a0"/><text x="494" y="297" font-size="19" font-weight="800" fill="#fff" text-anchor="middle">C</text>
+<circle cx="578" cy="290" r="26" fill="#7a64c9"/><text x="578" y="297" font-size="19" font-weight="800" fill="#fff" text-anchor="middle">D</text>
+<circle cx="662" cy="290" r="26" fill="#c9a23c"/><text x="662" y="297" font-size="19" font-weight="800" fill="#fff" text-anchor="middle">E</text>
+<circle cx="746" cy="290" r="26" fill="#3f8fd0"/><text x="746" y="297" font-size="19" font-weight="800" fill="#fff" text-anchor="middle">F</text>
+<circle cx="830" cy="290" r="26" fill="#c45fa0"/><text x="830" y="297" font-size="19" font-weight="800" fill="#fff" text-anchor="middle">G</text>
+<rect x="806" y="250" width="48" height="16" rx="8" fill="#000" fill-opacity=".6"/><polygon points="816.0,252.8 817.3,256.2 820.9,256.4 818.1,258.7 819.1,262.2 816.0,260.2 812.9,262.2 813.9,258.7 811.1,256.4 814.7,256.2" fill="#ffcd40"/><polygon points="830.0,252.8 831.3,256.2 834.9,256.4 832.1,258.7 833.1,262.2 830.0,260.2 826.9,262.2 827.9,258.7 825.1,256.4 828.7,256.2" fill="#ffcd40"/><polygon points="844.0,252.8 845.3,256.2 848.9,256.4 846.1,258.7 847.1,262.2 844.0,260.2 840.9,262.2 841.9,258.7 839.1,256.4 842.7,256.2" fill="#ffcd40"/>
+<rect x="276" y="340" width="924" height="136" rx="18" fill="#fff" fill-opacity=".07"/>
+<rect x="296" y="354" width="40" height="40" rx="11" fill="#ff9a4a"/><text x="316" y="382" font-size="21" font-weight="800" fill="#0d0507" text-anchor="middle">A</text>
+<text x="358" y="380" font-size="18" font-weight="700" fill="#fff">Đội hình linh hoạt</text>
+<rect x="620" y="362" width="120" height="26" rx="13.0" fill="#ffcd40" fill-opacity="0.18"/><text x="680.0" y="379.32" font-size="12" font-weight="700" fill="#ffcd40" text-anchor="middle">Trung bình</text>
+<rect x="1040" y="358" width="140" height="32" rx="16.0" fill="#fff" fill-opacity="0.12"/><text x="1110.0" y="378.5" font-size="12.5" font-weight="600" fill="#fff" text-anchor="middle">☆ Yêu thích</text>
+<rect x="1040" y="398" width="140" height="32" rx="16.0" fill="#fff" fill-opacity="0.12"/><text x="1110.0" y="418.5" font-size="12.5" font-weight="600" fill="#fff" text-anchor="middle">Sao chép mã</text>
+<circle cx="326" cy="440" r="26" fill="#7a64c9"/><text x="326" y="447" font-size="19" font-weight="800" fill="#fff" text-anchor="middle">H</text>
+<circle cx="410" cy="440" r="26" fill="#c9a23c"/><text x="410" y="447" font-size="19" font-weight="800" fill="#fff" text-anchor="middle">I</text>
+<rect x="386" y="400" width="48" height="16" rx="8" fill="#000" fill-opacity=".6"/><polygon points="396.0,402.8 397.3,406.2 400.9,406.4 398.1,408.7 399.1,412.2 396.0,410.2 392.9,412.2 393.9,408.7 391.1,406.4 394.7,406.2" fill="#ffcd40"/><polygon points="410.0,402.8 411.3,406.2 414.9,406.4 412.1,408.7 413.1,412.2 410.0,410.2 406.9,412.2 407.9,408.7 405.1,406.4 408.7,406.2" fill="#ffcd40"/><polygon points="424.0,402.8 425.3,406.2 428.9,406.4 426.1,408.7 427.1,412.2 424.0,410.2 420.9,412.2 421.9,408.7 419.1,406.4 422.7,406.2" fill="#ffcd40"/>
+<circle cx="494" cy="440" r="26" fill="#3f8fd0"/><text x="494" y="447" font-size="19" font-weight="800" fill="#fff" text-anchor="middle">J</text>
+<circle cx="578" cy="440" r="26" fill="#c45fa0"/><text x="578" y="447" font-size="19" font-weight="800" fill="#fff" text-anchor="middle">K</text>
+<circle cx="662" cy="440" r="26" fill="#c0394d"/><text x="662" y="447" font-size="19" font-weight="800" fill="#fff" text-anchor="middle">L</text>
+<circle cx="746" cy="440" r="26" fill="#d9792f"/><text x="746" y="447" font-size="19" font-weight="800" fill="#fff" text-anchor="middle">M</text>
+<rect x="722" y="400" width="48" height="16" rx="8" fill="#000" fill-opacity=".6"/><polygon points="732.0,402.8 733.3,406.2 736.9,406.4 734.1,408.7 735.1,412.2 732.0,410.2 728.9,412.2 729.9,408.7 727.1,406.4 730.7,406.2" fill="#ffcd40"/><polygon points="746.0,402.8 747.3,406.2 750.9,406.4 748.1,408.7 749.1,412.2 746.0,410.2 742.9,412.2 743.9,408.7 741.1,406.4 744.7,406.2" fill="#ffcd40"/><polygon points="760.0,402.8 761.3,406.2 764.9,406.4 762.1,408.7 763.1,412.2 760.0,410.2 756.9,412.2 757.9,408.7 755.1,406.4 758.7,406.2" fill="#ffcd40"/>
+<circle cx="830" cy="440" r="26" fill="#4aa3a0"/><text x="830" y="447" font-size="19" font-weight="800" fill="#fff" text-anchor="middle">N</text>
+<rect x="276" y="490" width="924" height="136" rx="18" fill="#fff" fill-opacity=".07"/>
+<rect x="296" y="504" width="40" height="40" rx="11" fill="#ff9a4a"/><text x="316" y="532" font-size="21" font-weight="800" fill="#0d0507" text-anchor="middle">A</text>
+<text x="358" y="530" font-size="18" font-weight="700" fill="#fff">Đội hình cuối game</text>
+<rect x="620" y="512" width="78" height="26" rx="13.0" fill="#ff7a7a" fill-opacity="0.18"/><text x="659.0" y="529.32" font-size="12" font-weight="700" fill="#ff7a7a" text-anchor="middle">Khó</text>
+<rect x="1040" y="508" width="140" height="32" rx="16.0" fill="#fff" fill-opacity="0.12"/><text x="1110.0" y="528.5" font-size="12.5" font-weight="600" fill="#fff" text-anchor="middle">☆ Yêu thích</text>
+<rect x="1040" y="548" width="140" height="32" rx="16.0" fill="#fff" fill-opacity="0.12"/><text x="1110.0" y="568.5" font-size="12.5" font-weight="600" fill="#fff" text-anchor="middle">Sao chép mã</text>
+<circle cx="326" cy="590" r="26" fill="#c45fa0"/><text x="326" y="597" font-size="19" font-weight="800" fill="#fff" text-anchor="middle">O</text>
+<rect x="302" y="550" width="48" height="16" rx="8" fill="#000" fill-opacity=".6"/><polygon points="312.0,552.8 313.3,556.2 316.9,556.4 314.1,558.7 315.1,562.2 312.0,560.2 308.9,562.2 309.9,558.7 307.1,556.4 310.7,556.2" fill="#ffcd40"/><polygon points="326.0,552.8 327.3,556.2 330.9,556.4 328.1,558.7 329.1,562.2 326.0,560.2 322.9,562.2 323.9,558.7 321.1,556.4 324.7,556.2" fill="#ffcd40"/><polygon points="340.0,552.8 341.3,556.2 344.9,556.4 342.1,558.7 343.1,562.2 340.0,560.2 336.9,562.2 337.9,558.7 335.1,556.4 338.7,556.2" fill="#ffcd40"/>
+<circle cx="410" cy="590" r="26" fill="#c0394d"/><text x="410" y="597" font-size="19" font-weight="800" fill="#fff" text-anchor="middle">P</text>
+<circle cx="494" cy="590" r="26" fill="#d9792f"/><text x="494" y="597" font-size="19" font-weight="800" fill="#fff" text-anchor="middle">Q</text>
+<circle cx="578" cy="590" r="26" fill="#4aa3a0"/><text x="578" y="597" font-size="19" font-weight="800" fill="#fff" text-anchor="middle">R</text>
+<circle cx="662" cy="590" r="26" fill="#7a64c9"/><text x="662" y="597" font-size="19" font-weight="800" fill="#fff" text-anchor="middle">S</text>
+<rect x="638" y="550" width="48" height="16" rx="8" fill="#000" fill-opacity=".6"/><polygon points="648.0,552.8 649.3,556.2 652.9,556.4 650.1,558.7 651.1,562.2 648.0,560.2 644.9,562.2 645.9,558.7 643.1,556.4 646.7,556.2" fill="#ffcd40"/><polygon points="662.0,552.8 663.3,556.2 666.9,556.4 664.1,558.7 665.1,562.2 662.0,560.2 658.9,562.2 659.9,558.7 657.1,556.4 660.7,556.2" fill="#ffcd40"/><polygon points="676.0,552.8 677.3,556.2 680.9,556.4 678.1,558.7 679.1,562.2 676.0,560.2 672.9,562.2 673.9,558.7 671.1,556.4 674.7,556.2" fill="#ffcd40"/>
+<circle cx="746" cy="590" r="26" fill="#c9a23c"/><text x="746" y="597" font-size="19" font-weight="800" fill="#fff" text-anchor="middle">T</text>
+<circle cx="830" cy="590" r="26" fill="#3f8fd0"/><text x="830" y="597" font-size="19" font-weight="800" fill="#fff" text-anchor="middle">U</text>
+</svg>

@@ -1,0 +1,66 @@
+name: Build
+
+on:
+  push:
+    tags: ["v*"]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v6
+      - name: Check tag matches Cargo.toml version
+        if: startsWith(github.ref, 'refs/tags/v')
+        shell: pwsh
+        env:
+          TAG_NAME: ${{ github.ref_name }}
+        run: |
+          $tag = $env:TAG_NAME.TrimStart('v')
+          $ver = (Select-String -Path Cargo.toml -Pattern '^version = "(.+)"' | Select-Object -First 1).Matches[0].Groups[1].Value
+          if ($tag -ne $ver) {
+            Write-Error "Tag v$tag does not match Cargo.toml version $ver"
+            exit 1
+          }
+      - uses: dtolnay/rust-toolchain@stable
+      - uses: Swatinem/rust-cache@v2
+      - name: Format check
+        run: cargo fmt --all -- --check
+      - name: Test
+        run: cargo test --all-targets --locked
+      - name: Clippy
+        run: cargo clippy --all-targets --locked -- -D warnings -A dead-code
+      - name: Build
+        run: cargo build --release --locked
+      - name: Install NSIS
+        run: choco install nsis --no-progress -y
+      - name: Check installer script has a UTF-8 BOM
+        shell: pwsh
+        run: |
+          # Without the BOM, makensis reads the script as ANSI and Vietnamese text turns into mojibake.
+          $head = [System.IO.File]::ReadAllBytes("installer\JokerTool.nsi")[0..2]
+          if (($head -join ",") -ne "239,187,191") {
+            Write-Error "installer\JokerTool.nsi must be saved as UTF-8 with BOM"
+            exit 1
+          }
+      - name: Build installer
+        shell: pwsh
+        run: |
+          $version = (Select-String -Path Cargo.toml -Pattern '^version = "(.+)"' | Select-Object -First 1).Matches[0].Groups[1].Value
+          & "${env:ProgramFiles(x86)}\NSIS\makensis.exe" "/DVERSION=$version" installer\JokerTool.nsi
+          if ($LASTEXITCODE) { exit 1 }
+      - uses: actions/upload-artifact@v5
+        with:
+          name: JokerTool-Setup
+          path: JokerTool-Setup.exe
+          if-no-files-found: error
+      - name: Publish release
+        if: startsWith(github.ref, 'refs/tags/')
+        uses: softprops/action-gh-release@v2
+        with:
+          files: JokerTool-Setup.exe
+          generate_release_notes: true
+          fail_on_unmatched_files: true

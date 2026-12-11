@@ -1,0 +1,76 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 720" width="1280" height="720" font-family="Inter,'Segoe UI',system-ui,sans-serif">
+<defs>
+<linearGradient id="bg" x1="0" y1="1" x2="1" y2="0"><stop offset="0" stop-color="#0d0507"/><stop offset=".55" stop-color="#2a0509"/><stop offset="1" stop-color="#7a0612"/></linearGradient>
+<linearGradient id="bar" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#ff3048"/><stop offset="1" stop-color="#ff7a5c"/></linearGradient>
+</defs>
+<rect width="1280" height="720" fill="url(#bg)"/>
+<rect x="0" y="0" width="236" height="650" fill="#000" fill-opacity=".28"/>
+<rect x="22" y="16" width="26" height="26" rx="7" fill="#ff3048"/><text x="35" y="35" font-size="16" font-weight="800" fill="#fff" text-anchor="middle">J</text><image visibility="hidden" x="22" y="16" width="26" height="26" href="icon-192.png"/>
+<text x="60" y="36" font-size="16" font-weight="700" fill="#fff">Joker Tool</text>
+<circle cx="38" cy="69" r="7" fill="none" stroke="#fff" stroke-opacity="0.6" stroke-width="2"/>
+<text x="60" y="74" font-size="14.5" font-weight="500" fill="#fff" fill-opacity="0.72">Trang chủ</text>
+<circle cx="38" cy="109" r="7" fill="none" stroke="#fff" stroke-opacity="0.6" stroke-width="2"/>
+<text x="60" y="114" font-size="14.5" font-weight="500" fill="#fff" fill-opacity="0.72">Khám phá</text>
+<circle cx="38" cy="149" r="7" fill="none" stroke="#fff" stroke-opacity="0.6" stroke-width="2"/>
+<text x="60" y="154" font-size="14.5" font-weight="500" fill="#fff" fill-opacity="0.72">Thư viện</text>
+<rect x="20" y="190" width="196" height="1" fill="#fff" fill-opacity=".12"/>
+<rect x="12" y="200" width="212" height="38" rx="10" fill="#fff" fill-opacity=".12"/>
+<circle cx="38" cy="219" r="7" fill="none" stroke="#fff" stroke-opacity="0.95" stroke-width="2"/>
+<text x="60" y="224" font-size="14.5" font-weight="600" fill="#fff" fill-opacity="1">Công cụ Discord</text>
+<circle cx="38" cy="259" r="7" fill="none" stroke="#fff" stroke-opacity="0.6" stroke-width="2"/>
+<text x="60" y="264" font-size="14.5" font-weight="500" fill="#fff" fill-opacity="0.72">TFT Comps</text>
+<text x="22" y="330" font-size="11" font-weight="700" letter-spacing="1" fill="#fff" fill-opacity=".45">DANH SÁCH PHÁT</text>
+<rect x="0" y="650" width="1280" height="70" fill="#000" fill-opacity=".35"/><rect x="0" y="650" width="1280" height="2" fill="#fff" fill-opacity=".15"/><rect x="0" y="650" width="210" height="2" fill="#fff"/>
+<circle cx="640" cy="685" r="21" fill="#fff"/><path d="M633 675l17 10-17 10z" fill="#0d0507"/>
+<rect x="552" y="678" width="16" height="14" rx="3" fill="none" stroke="#fff" stroke-opacity=".7" stroke-width="2"/>
+<rect x="582" y="678" width="16" height="14" rx="3" fill="none" stroke="#fff" stroke-opacity=".7" stroke-width="2"/>
+<rect x="682" y="678" width="16" height="14" rx="3" fill="none" stroke="#fff" stroke-opacity=".7" stroke-width="2"/>
+<rect x="712" y="678" width="16" height="14" rx="3" fill="none" stroke="#fff" stroke-opacity=".7" stroke-width="2"/>
+<rect x="1120" y="684" width="90" height="3" rx="2" fill="#fff" fill-opacity=".3"/><rect x="1120" y="684" width="55" height="3" rx="2" fill="#fff"/>
+<text x="276" y="74" font-size="30" font-weight="800" fill="#fff">Cày Quest</text>
+<text x="276" y="102" font-size="14.5" fill="#fff" fill-opacity=".7">Tải danh sách quest, chọn những quest có thể hoàn thành rồi chạy để tự động làm và theo dõi tiến độ.</text>
+<rect x="276" y="128" width="150" height="40" rx="20.0" fill="#fff" fill-opacity="1"/><text x="351.0" y="153.04" font-size="14" font-weight="700" fill="#0d0507" text-anchor="middle">Tải danh sách</text>
+<rect x="438" y="128" width="110" height="40" rx="20.0" fill="#fff" fill-opacity="0.12"/><text x="493.0" y="153.04" font-size="14" font-weight="600" fill="#fff" text-anchor="middle">Chạy quest</text>
+<rect x="860" y="128" width="340" height="40" rx="20.0" fill="#fff" fill-opacity="0.09"/>
+<circle cx="884" cy="148" r="6" fill="none" stroke="#fff" stroke-opacity=".6" stroke-width="2"/><text x="902" y="153" font-size="14" fill="#fff" fill-opacity=".5">Tìm quest</text>
+<text x="276" y="212" font-size="14" font-weight="600" fill="#fff" fill-opacity=".75">Tìm thấy 6 quest</text>
+<rect x="276" y="228" width="924" height="56" rx="14" fill="#fff" fill-opacity=".07"/>
+<rect x="292" y="238" width="36" height="36" rx="10" fill="#ff3048" fill-opacity="0.9"/>
+<text x="344" y="253" font-size="15" font-weight="700" fill="#fff">Chơi game 15 phút</text>
+<text x="344" y="272" font-size="12.5" fill="#fff" fill-opacity=".6">Phát video 30 giây</text>
+<rect x="760" y="253" width="260" height="6" rx="3" fill="#fff" fill-opacity=".15"/>
+<rect x="760" y="253" width="260" height="6" rx="3" fill="url(#bar)"/>
+<rect x="1056" y="241" width="128" height="30" rx="15.0" fill="#7bd6a0" fill-opacity="0.16"/><text x="1120.0" y="260.5" font-size="12.5" font-weight="700" fill="#7bd6a0" text-anchor="middle">Hoàn thành</text>
+<rect x="276" y="294" width="924" height="56" rx="14" fill="#fff" fill-opacity=".07"/>
+<rect x="292" y="304" width="36" height="36" rx="10" fill="#ff3048" fill-opacity="0.9"/>
+<text x="344" y="319" font-size="15" font-weight="700" fill="#fff">Xem video 15 phút</text>
+<text x="344" y="338" font-size="12.5" fill="#fff" fill-opacity=".6">Phát video</text>
+<rect x="760" y="319" width="260" height="6" rx="3" fill="#fff" fill-opacity=".15"/>
+<rect x="760" y="319" width="187" height="6" rx="3" fill="url(#bar)"/>
+<rect x="1056" y="307" width="128" height="30" rx="15.0" fill="#ffb56b" fill-opacity="0.16"/><text x="1120.0" y="326.5" font-size="12.5" font-weight="700" fill="#ffb56b" text-anchor="middle">Đang chạy</text>
+<rect x="276" y="360" width="924" height="56" rx="14" fill="#fff" fill-opacity=".07"/>
+<rect x="292" y="370" width="36" height="36" rx="10" fill="#ff3048" fill-opacity="0.9"/>
+<text x="344" y="385" font-size="15" font-weight="700" fill="#fff">Phát stream 10 phút</text>
+<text x="344" y="404" font-size="12.5" fill="#fff" fill-opacity=".6">Xem stream</text>
+<rect x="760" y="385" width="260" height="6" rx="3" fill="#fff" fill-opacity=".15"/>
+<rect x="760" y="385" width="99" height="6" rx="3" fill="url(#bar)"/>
+<rect x="1056" y="373" width="128" height="30" rx="15.0" fill="#ffb56b" fill-opacity="0.16"/><text x="1120.0" y="392.5" font-size="12.5" font-weight="700" fill="#ffb56b" text-anchor="middle">Đang chạy</text>
+<rect x="276" y="426" width="924" height="56" rx="14" fill="#fff" fill-opacity=".07"/>
+<rect x="292" y="436" width="36" height="36" rx="10" fill="#ff3048" fill-opacity="0.35"/>
+<text x="344" y="451" font-size="15" font-weight="700" fill="#fff">Chơi game trên PC</text>
+<text x="344" y="470" font-size="12.5" fill="#fff" fill-opacity=".6">Chơi game 15 phút</text>
+<rect x="760" y="451" width="260" height="6" rx="3" fill="#fff" fill-opacity=".15"/>
+<rect x="1056" y="439" width="128" height="30" rx="15.0" fill="#fff" fill-opacity="0.16"/><text x="1120.0" y="458.5" font-size="12.5" font-weight="700" fill="#fff" text-anchor="middle">Sẵn sàng</text>
+<rect x="276" y="492" width="924" height="56" rx="14" fill="#fff" fill-opacity=".07"/>
+<rect x="292" y="502" width="36" height="36" rx="10" fill="#ff3048" fill-opacity="0.35"/>
+<text x="344" y="517" font-size="15" font-weight="700" fill="#fff">Hoạt động Discord</text>
+<text x="344" y="536" font-size="12.5" fill="#fff" fill-opacity=".6">Hoạt động</text>
+<rect x="760" y="517" width="260" height="6" rx="3" fill="#fff" fill-opacity=".15"/>
+<rect x="1056" y="505" width="128" height="30" rx="15.0" fill="#fff" fill-opacity="0.16"/><text x="1120.0" y="524.5" font-size="12.5" font-weight="700" fill="#fff" text-anchor="middle">Sẵn sàng</text>
+<rect x="276" y="558" width="924" height="56" rx="14" fill="#fff" fill-opacity=".07"/>
+<rect x="292" y="568" width="36" height="36" rx="10" fill="#ff3048" fill-opacity="0.35"/>
+<text x="344" y="583" font-size="15" font-weight="700" fill="#fff">Quest mới</text>
+<text x="344" y="602" font-size="12.5" fill="#fff" fill-opacity=".6">Chơi game 20 phút</text>
+<rect x="760" y="583" width="260" height="6" rx="3" fill="#fff" fill-opacity=".15"/>
+<rect x="1056" y="571" width="128" height="30" rx="15.0" fill="#fff" fill-opacity="0.16"/><text x="1120.0" y="590.5" font-size="12.5" font-weight="700" fill="#fff" text-anchor="middle">Sẵn sàng</text>
+</svg>
