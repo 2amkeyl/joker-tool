@@ -1,0 +1,19 @@
+"area: translations":
+  - changed-files:
+      - any-glob-to-any-file: ["locales/!(en-US)/**", crowdin.yml]
+
+"area: packaging":
+  - changed-files:
+      - any-glob-to-any-file: [installer/**, .github/workflows/release.yml]
+
+"area: website":
+  - changed-files:
+      - any-glob-to-any-file: [site/**, .github/workflows/pages.yml]
+
+"area: repo":
+  - changed-files:
+      - any-glob-to-any-file: [".github/**"]
+
+documentation:
+  - changed-files:
+      - all-globs-to-all-files: ["{docs/**,*.md}"]
