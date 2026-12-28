@@ -1,0 +1,14 @@
+transfer-settings = Back up settings
+transfer-settings-desc = Export to a file or import one. The app restarts after importing. Passwords, proxy and sign-ins are not included.
+transfer-export = Export
+transfer-import = Import
+transfer-saved = File saved
+transfer-failed = The file could not be read or written
+transfer-export-playlist = Export playlist (CSV/JSON)
+transfer-hide-song = Hide this song
+transfer-song-hidden = Song hidden
+transfer-hidden-songs = Hidden songs
+transfer-unhide = Show all again
+transfer-searching = Looking up the songs in the link…
+transfer-some-missing = Some songs were not found
+transfer-credits = Credits

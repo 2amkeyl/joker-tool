@@ -1,0 +1,14 @@
+transfer-settings = Sao lưu cài đặt
+transfer-settings-desc = Xuất ra tệp hoặc nhập lại. Nhập xong ứng dụng khởi động lại. Không gồm mật khẩu, proxy và đăng nhập.
+transfer-export = Xuất
+transfer-import = Nhập
+transfer-saved = Đã lưu tệp
+transfer-failed = Không đọc hoặc ghi được tệp
+transfer-export-playlist = Xuất danh sách phát (CSV/JSON)
+transfer-hide-song = Ẩn bài hát này
+transfer-song-hidden = Đã ẩn bài hát
+transfer-hidden-songs = Số bài đang ẩn
+transfer-unhide = Hiện lại tất cả
+transfer-searching = Đang tìm các bài trong liên kết…
+transfer-some-missing = Một số bài không tìm thấy
+transfer-credits = Ghi công
